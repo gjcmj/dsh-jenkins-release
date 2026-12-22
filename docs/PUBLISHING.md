@@ -1,0 +1,123 @@
+# 发布准备：名称、GitHub 与 awesome-dsh-plugin
+
+> 状态：公开发布包已就绪，等待所有者创建 GitHub 仓库。可推送的公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
+> 核验时间：2026-12-22（Asia/Shanghai）。
+
+## 1. 名称决定
+
+| 用途 | 名称 |
+| --- | --- |
+| GitHub 仓库 | `gjcmj/dsh-jenkins-release` |
+| 市场链接文字 `name` | `gjcmj/dsh-jenkins-release` |
+| 市场条目文件 | `data/plugins/gjcmj__dsh-jenkins-release.yml` |
+| 可选 npm 包名 | `dsh-jenkins-release` |
+
+**推荐主名：`dsh-jenkins-release`。**
+
+- 它保留 Jenkins 搜索词，同时用一个具体动词说明本插件最有辨识度的能力：带成功闸门的发布流程（打包成功后部署、单 Job 与两段式）。
+- 与已占用的通用名 `dsh-jenkins`、`dsh-jenkins-plugin`、`dsh-jenkins-panel` 拉开距离，不借用别人的品牌名，也不容易和纯面板/配置类插件混淆。
+- 用户名、仓库名与 npm 包名可以保持同一套拼写。
+
+### 可用性核验（2026-12-22）
+
+已占用：
+
+- npm `dsh-jenkins`：已发布，`latest = 0.1.55`，为 `jsoncode/dsh-jenkins`。
+- `awesome-dsh-plugin` 中已有条目 `jsoncode/dsh-jenkins`（`data/plugins/jsoncode__dsh-jenkins.yml`，category `tools`）和 `Endless-zby/dsh-jenkins-plugin`（category `dev`）。
+- GitHub 上还有 `developerdh/dsh-jenkins-panel`、`LMYSCX9/dsh-jenkins-panel`、`KrystalQAQ/dsh-plugin-jenkins-deploy`、`MrLukezy/dsh-server-jenkins` 等相邻命名的插件。
+
+拟用名称：
+
+- npm `dsh-jenkins-release`：`registry.npmjs.org` 返回 **404**（未被占用）。
+- GitHub `gjcmj/dsh-jenkins-release`：当前登录账号 `gjcmj` 下返回 **404**（未被占用）。
+- GitHub 搜索 `dsh-jenkins in:name`：没有出现 `dsh-jenkins-release`。
+- 备用可用名称（当时同样未占用）：`dsh-jenkins-automation`、`dsh-jenkins-pipeline`、`dsh-jenkins-flow`。推荐仍用 `dsh-jenkins-release`，语义更具体。
+
+GitHub 账号若改用其他 owner，只需把 `gjcmj` 换成实际账号；名称 `dsh-jenkins-release` 保持不变。
+
+## 2. 建仓库时需要的信息
+
+- 可见性：Public（awesome-dsh-plugin 要求 CI 可读取公开仓库与 `package.json`）。
+- 仓库名：`dsh-jenkins-release`。
+- 默认分支：`main`。
+- 初始化：空仓库即可，不要勾选 README、.gitignore 或 License（本项目已有这些文件；LICENSE 待所有者确认）。
+- Topics：至少 `dsh-plugin`；可加 `dsh`、`jenkins`、`ci-cd`、`deepseek-harness`。
+- 创建满 **24 小时**后才能提交市场 PR（contributing 的自动门槛）。
+
+## 3. awesome-dsh-plugin 收录规则与对应准备
+
+来源：<https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/contributing.md>（2026-12-22 读取）。
+
+| 规则 | 当前状态 |
+| --- | --- |
+| 一个插件一个 YAML，放到 `data/plugins/<owner>__<repo>.yml` | 已准备 `docs/market/gjcmj__dsh-jenkins-release.yml`，内容即该文件 |
+| `url` 为 GitHub 仓库地址 | `https://github.com/gjcmj/dsh-jenkins-release` |
+| `name` 为 `owner/repo` | `gjcmj/dsh-jenkins-release` |
+| `category` 贴合功能 | `dev` |
+| `description.en` 单行、有句号、陈述功能、无营销词 | 已准备 |
+| `description.zh` 可选 | 已准备 |
+| 仓库根 `package.json` 声明 `dsh.bundle.patch` | `dsh.bundle.patch = ./cordis.patch.yml`，已有真实 Host + Client 代码 |
+| 仓库创建满 1 天 | 需等待；创建后第二天再提交 |
+| 仓库 topic `dsh-plugin` | 建仓库后添加 |
+| 非占位、真实可用代码 | 已有工具、设置 API、客户端侧栏与 56 个测试 |
+| `icon` 为 GitHub 托管的方形位图 | `assets/icon-180.png`（180×180，PNG）；YAML 指向 main 分支 raw 地址 |
+| 市场截图由仓库 `screenshots.json` 声明 | 已准备 6 张高保真预览，均在插件目录内，相对路径 |
+| npm `repository` 回指仓库（仅 npm 发布时） | npm 尚未登录/发布；发 npm 时再更新 `name`、`repository`、`private` |
+| 一个 PR 最多 3 条，只改自己的条目 | 本次只新增一条 |
+
+### 待提交的条目内容
+
+```yaml
+url: https://github.com/gjcmj/dsh-jenkins-release
+name: gjcmj/dsh-jenkins-release
+category: dev
+description:
+  en: Triggers and monitors Jenkins builds from project-bound conversations, with a live build sidebar, bounded console-log reads, and gated single-job or two-stage releases.
+  zh: 在按项目绑定的对话中触发并监控 Jenkins 构建，提供右侧栏实时构建面板、控制台日志尾部读取，以及带成功闸门的单 Job 或两段式发布。
+icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/icon-180.png
+```
+
+镜像储存在 `docs/market/gjcmj__dsh-jenkins-release.yml`；不含注释，复制到 awesome-dsh-plugin 的 `data/plugins/` 即可。
+
+## 4. 提交流程（仓库创建后）
+
+1. 所有者创建 `gjcmj/dsh-jenkins-release`，提供仓库地址。
+2. 公开副本已完成包名、客户端模块 ID、插件行 ID 与仓库字段迁移（见第 7 节）；所有者创建仓库后添加 remote、推送 `main`，并给仓库加 `dsh-plugin` topic。
+3. 确认 raw 资源可访问：
+   - `https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/icon-180.png`
+   - `https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/docs/design/01-jenkins-history.png`
+4. 仓库创建满 24 小时后：fork `awesome-dsh-plugin/awesome-dsh-plugin`，在 `data/plugins/` 新增上述 YAML；提 PR（仅这一条）。
+5. PR 通过自动检查和人工核对后，README/站点自动生成；无需手改生成 README。
+6. 可选：登录 npm 后发布 `dsh-jenkins-release`，把 `repository` 指回 GitHub。注意新包刚发布时 npm/镜像可能有短暂占位或同步延迟；用实际 `dist.tarball` 验证，不要只看 `npm publish` 输出。
+7. 可选：给 GitHub Release 附一个版本无关文件名的预构建 `.tgz`，把 YAML 的 `tarball` 指到 `releases/latest/download/...tgz`。当前可从源码/GitHub 安装，所以不是必需。
+
+## 5. 发布资产清单
+
+- `README.md` — 重新撰写的简约版中文 README，开头为珊瑚版 LAP banner，5 张功能界面图。
+- `assets/banner.png` — README hero，3200×1440。
+- `assets/icon-180.png` — 市场卡片位图，180×180 RGBA；石墨底、珊瑚 + 钢蓝 LAP。
+- `assets/mark-small.svg` — 小尺寸加宽切口品牌图形（界面与设计预览使用）。
+- `icon.svg` — 插件管理器实际加载的透明图标（coral LAP）。
+- `screenshots.json` — 市场截图清单（6 张，相对路径）。
+- `docs/design/*.png` — 3200×2000 高保真界面预览，已统一珊瑚版 LAP 与新设置导航。
+- `docs/market/gjcmj__dsh-jenkins-release.yml` — 市场条目草稿。
+- `.gitignore` — 忽略 node_modules、tgz 与 .DS_Store。
+- `dsh-jenkins-release/` — 可推送 GitHub 的公开副本（含以上全部文件与公开元数据）。
+
+## 6. 需要所有者确认
+
+- **LICENSE**：仓库目前没有许可证。发布到公共 GitHub 前建议选择 MIT（版权署名可用 `gjcmj`）；需要所有者确认后添加 `LICENSE` 与 `package.json` 的 `license` 字段。
+- **npm 发布**：本机 npm 尚未登录，因此尚未发布 npm。公开副本的 `name`、`repository`、`homepage`、`bugs` 与 lockfile 已改好；登录后可直接从 `dsh-jenkins-release/` 执行 `npm publish`。原 `dsh-jenkins/` 的 `@local/dsh-jenkins` 标识保持不变，以免影响正在运行的本地 DSH 安装。
+- **平台合规**：本插件为非官方社区插件，不隶属 Jenkins 项目；README 已注明。正式商用/注册前仍建议做商标近似检索；本次命名可用性核查不是法律意见。
+
+## 7. 公开副本迁移与验证
+
+公开副本位于工作区 `dsh-jenkins-release/`，与本地运行副本隔离：
+
+- `package.json`：`name = dsh-jenkins-release`，移除 `private`，补 `repository`、`homepage`、`bugs`、`keywords`；`files` 包含文档与品牌资产。
+- `client.js`：`__ModuleLoader__` 的模块 id 改为 `dsh-jenkins-release`；右侧栏 Jenkins tab id 改为 `dsh-jenkins-release/builds`。
+- `cordis.patch.yml`：插件行 `id = dsh-jenkins-release`，`name = dsh-jenkins-release`。
+- 依赖：`@deepseek-ai/schemastery` 位于 `peerDependencies`（`^3.20.1`），`zod` 仍在 `dependencies`。
+- 验证：`npm test` 56/56 通过；`npm pack` 产出 `dsh-jenkins-release-0.8.0.tgz`（未纳入提交，`.gitignore` 忽略）；在干净临时工程中安装该 tgz 成功，解包后的模块 id、manifest 与 `dsh.bundle` 均正确。
+- DSH 隔离冒烟：在临时 HOME 的全新 `smoke` profile 中执行 `dsh plugin --profile smoke add .../dsh-jenkins-release-0.8.0.tgz` 成功；composed config 含 `id: dsh-jenkins-release` / `name: dsh-jenkins-release`。最小 base profile 启动时仅因缺少 `webServer` 服务保持 pending（该 profile 未装 web 层），包本身已被识别与加载。真实桌面 profile 未受影响。
+- 本地运行副本 `dsh-jenkins/` 未被迁移或推送，继续作为当前 DSH profile 的安装源。

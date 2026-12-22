@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Jenkins 自动化",
+    "description": "连接 DeepSeek Harness 与 Jenkins。在「设置 → Jenkins」中填写服务器地址、用户名和 API Token，并可配置默认打包 Job 与可选部署 Job。API Token 保存在本机凭据库，不写入插件配置，也不会出现在对话中。插件向对话添加 Jenkins 工具：触发并等待构建、读取有长度上限的控制台日志。发布支持自部署的单 Job 流水线（部署 Job 留空：只触发该 Job 一次，部署由流水线自身完成），也支持两段式发布（独立的部署 Job 只在打包成功后接收成功构建号并被触发）。插件等待的自动构建会在 Jenkins 构建描述中写入可见标签，例如 [DSH 自动发布]。"
+  }
+}

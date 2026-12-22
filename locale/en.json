@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Jenkins automation",
+    "description": "Connect DeepSeek Harness to Jenkins. Open Settings → Jenkins to enter the server URL, username, API Token, and optional default build and deploy jobs. The API Token is stored in the local credential store, not in plugin config or conversations. Adds Jenkins tools that can trigger and monitor builds and read bounded console-log tails. A release supports a self-deploying single-job pipeline (leave the deploy job blank: it runs once and its own pipeline handles deployment) or a two-stage flow (a separate deploy job receives the successful build number only after the build succeeds). Builds triggered while waiting receive a visible automatic marker in the Jenkins build description, such as [DSH 自动发布]."
+  }
+}

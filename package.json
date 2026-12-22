@@ -1,0 +1,62 @@
+{
+  "name": "dsh-jenkins-release",
+  "version": "0.8.0",
+  "description": "DeepSeek Harness plugin for Jenkins: trigger and monitor builds, view live and historical builds in the right sidebar, open Jenkins links from conversation cards, tail logs, tag automated builds, and run single-job or two-stage releases.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gjcmj/dsh-jenkins-release.git"
+  },
+  "homepage": "https://github.com/gjcmj/dsh-jenkins-release#readme",
+  "bugs": {
+    "url": "https://github.com/gjcmj/dsh-jenkins-release/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "jenkins",
+    "ci-cd",
+    "release-automation"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "assets",
+    "docs",
+    "screenshots.json"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4",
+    "node": ">=22"
+  },
+  "dependencies": {
+    "zod": "^4.6.6"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "^3.20.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check index.js && node --check client.js && node --check lib/jenkins-client.js && node --check lib/runtime.js && node --check lib/http-api.js && node --check lib/tools.js && node --check lib/activity-store.js && node --check lib/binding-store.js"
+  }
+}

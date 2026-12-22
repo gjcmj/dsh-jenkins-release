@@ -1,0 +1,12 @@
+- insert:
+    - id: dsh-jenkins-release
+      name: 'dsh-jenkins-release'
+      config:
+        baseUrl: ''
+        username: ''
+        buildJob: ''
+        deployJob: ''
+        deployBuildParam: BUILD_NUMBER
+        waitTimeoutMs: 1800000
+        pollIntervalMs: 3000
+        requestTimeoutMs: 20000
