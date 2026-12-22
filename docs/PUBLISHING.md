@@ -1,6 +1,6 @@
 # 发布准备：名称、GitHub 与 awesome-dsh-plugin
 
-> 状态：公开发布包已就绪，等待所有者创建 GitHub 仓库。可推送的公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
+> 状态：GitHub 仓库已创建并推送 `main`，Release `v0.8.0` 已发布；等待仓库创建满 24 小时后提交 awesome-dsh-plugin PR。公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
 > 核验时间：2026-12-22（Asia/Shanghai）。
 
 ## 1. 名称决定
@@ -79,17 +79,17 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 
 镜像储存在 `docs/market/gjcmj__dsh-jenkins-release.yml`；不含注释，复制到 awesome-dsh-plugin 的 `data/plugins/` 即可。
 
-## 4. 提交流程（仓库创建后）
+## 4. 提交流程
 
-1. 所有者创建 `gjcmj/dsh-jenkins-release`，提供仓库地址。
-2. 公开副本已完成包名、客户端模块 ID、插件行 ID 与仓库字段迁移（见第 7 节）；所有者创建仓库后添加 remote、推送 `main`，并给仓库加 `dsh-plugin` topic。
+1. ~~所有者创建 `gjcmj/dsh-jenkins-release`~~（已完成：2026-12-22T09:56:54Z）。
+2. ~~公开元数据迁移、推送 `main`、添加 topics~~（已完成）。
 3. 确认 raw 资源可访问：
    - `https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/icon-180.png`
    - `https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/docs/design/01-jenkins-history.png`
-4. 仓库创建满 24 小时后：fork `awesome-dsh-plugin/awesome-dsh-plugin`，在 `data/plugins/` 新增上述 YAML；提 PR（仅这一条）。
+4. 仓库创建满 24 小时后（2026-12-23T09:56:54Z 之后）：fork `awesome-dsh-plugin/awesome-dsh-plugin`，在 `data/plugins/` 新增上述 YAML；提 PR（仅这一条）。
 5. PR 通过自动检查和人工核对后，README/站点自动生成；无需手改生成 README。
-6. 可选：登录 npm 后发布 `dsh-jenkins-release`，把 `repository` 指回 GitHub。注意新包刚发布时 npm/镜像可能有短暂占位或同步延迟；用实际 `dist.tarball` 验证，不要只看 `npm publish` 输出。
-7. 可选：给 GitHub Release 附一个版本无关文件名的预构建 `.tgz`，把 YAML 的 `tarball` 指到 `releases/latest/download/...tgz`。当前可从源码/GitHub 安装，所以不是必需。
+6. npm：所有者已确认不发布 npm；不执行 npm publish。
+7. ~~给 GitHub Release 附版本无关预构建 `.tgz`，YAML `tarball` 指向 `releases/latest/download/...tgz`~~（已完成：Release `v0.8.0` 已附两个 tarball 与 `SHA256SUMS.txt`）。
 
 ## 5. 发布资产清单
 
@@ -101,9 +101,10 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 - `icon.svg` — 插件管理器实际加载的透明图标（coral LAP）。
 - `screenshots.json` — 市场截图清单（6 张，相对路径）。
 - `docs/design/*.png` — 3200×2000 高保真界面预览，已统一珊瑚版 LAP 与新设置导航。
-- `docs/market/gjcmj__dsh-jenkins-release.yml` — 市场条目草稿。
+- `docs/market/gjcmj__dsh-jenkins-release.yml` — 市场条目草稿，含 `icon` 与 `tarball`。
 - `.gitignore` — 忽略 node_modules、tgz 与 .DS_Store。
-- `dsh-jenkins-release/` — 可推送 GitHub 的公开副本（含以上全部文件与公开元数据）。
+- `dsh-jenkins-release/` — 已推送 GitHub 的公开副本（含以上全部文件与公开元数据）。
+- GitHub Release `v0.8.0` — 已附 `dsh-jenkins-release-0.8.0.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
 
 ## 6. 需要所有者确认
 

@@ -58,6 +58,8 @@ dsh plugin add github:gjcmj/dsh-jenkins-release
 
 也可以在 **插件** 页面选择 **Add plugin**，填入 `github:gjcmj/dsh-jenkins-release`。当前通过 GitHub 安装；发布到 npm 后可改用包名 `dsh-jenkins-release`。
 
+不想从源码安装时，可下载 [GitHub Release](https://github.com/gjcmj/dsh-jenkins-release/releases/latest) 中的 `dsh-jenkins-release.tgz`，在 **Add plugin** 中填写它的本机绝对路径，或执行 `dsh plugin add /absolute/path/to/dsh-jenkins-release.tgz`。
+
 需要 DeepSeek Harness `^0.3.0-rc.4`（实测 `0.3.0-rc.4`）与 Node.js 22 或更新版本。
 
 ## 快速开始
