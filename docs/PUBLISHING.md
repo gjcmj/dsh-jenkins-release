@@ -1,6 +1,6 @@
 # 发布准备：名称、GitHub 与 awesome-dsh-plugin
 
-> 状态：GitHub 仓库已创建并推送 `main`，Release `v0.8.0` 已发布；等待仓库创建满 24 小时后提交 awesome-dsh-plugin PR。公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
+> 状态：GitHub 仓库已发布，Release `v0.8.0` 已上线，awesome-dsh-plugin PR **#25532** 已提交。仓库创建于 `2026-12-22T09:56:54Z`；年龄门槛预计在 `2026-12-23T09:56:54Z` 后自动转绿。公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
 > 核验时间：2026-12-22（Asia/Shanghai）。
 
 ## 1. 名称决定
@@ -83,11 +83,11 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 
 1. ~~所有者创建 `gjcmj/dsh-jenkins-release`~~（已完成：2026-12-22T09:56:54Z）。
 2. ~~公开元数据迁移、推送 `main`、添加 topics~~（已完成）。
-3. 确认 raw 资源可访问：
+3. GitHub API 已确认 main 分支上的 README、LICENSE、`screenshots.json`、市场 YAML、`assets/icon-180.png` 与设计预览图存在且可读。raw 资源地址：
    - `https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/icon-180.png`
    - `https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/docs/design/01-jenkins-history.png`
-4. 仓库创建满 24 小时后（2026-12-23T09:56:54Z 之后）：fork `awesome-dsh-plugin/awesome-dsh-plugin`，在 `data/plugins/` 新增上述 YAML；提 PR（仅这一条）。
-5. PR 通过自动检查和人工核对后，README/站点自动生成；无需手改生成 README。
+4. ~~fork `awesome-dsh-plugin/awesome-dsh-plugin`，在 `data/plugins/` 新增上述 YAML；提 PR~~（已完成：`gjcmj:add-plugin-gjcmj-dsh-jenkins-release` → PR [#25532](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/25532)，提交 `18e70a5`，仅新增一个文件 8 行）。PR 的 `PR check` 在创建后处于 queued；仓库年龄门槛需等满 24 小时，指南说明该检查会自动重跑，无需空提交。
+5. 后续：PR 自动检查通过并人工核对后，README/站点自动生成；无需手改生成 README，也不需要再次投稿。
 6. npm：所有者已确认不发布 npm；不执行 npm publish。
 7. ~~给 GitHub Release 附版本无关预构建 `.tgz`，YAML `tarball` 指向 `releases/latest/download/...tgz`~~（已完成：Release `v0.8.0` 已附两个 tarball 与 `SHA256SUMS.txt`）。
 
