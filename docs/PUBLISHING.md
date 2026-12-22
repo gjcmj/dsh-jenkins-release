@@ -93,7 +93,8 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 
 ## 5. 发布资产清单
 
-- `README.md` — 重新撰写的简约版中文 README，开头为珊瑚版 LAP banner，5 张功能界面图。
+- `README.md` — 重新撰写的简约版中文 README，开头为珊瑚版 LAP banner，5 张功能界面图，MIT License。
+- `LICENSE` — MIT，版权署名 `2026 gjcmj`。
 - `assets/banner.png` — README hero，3200×1440。
 - `assets/icon-180.png` — 市场卡片位图，180×180 RGBA；石墨底、珊瑚 + 钢蓝 LAP。
 - `assets/mark-small.svg` — 小尺寸加宽切口品牌图形（界面与设计预览使用）。
@@ -106,8 +107,8 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 
 ## 6. 需要所有者确认
 
-- **LICENSE**：仓库目前没有许可证。发布到公共 GitHub 前建议选择 MIT（版权署名可用 `gjcmj`）；需要所有者确认后添加 `LICENSE` 与 `package.json` 的 `license` 字段。
-- **npm 发布**：本机 npm 尚未登录，因此尚未发布 npm。公开副本的 `name`、`repository`、`homepage`、`bugs` 与 lockfile 已改好；登录后可直接从 `dsh-jenkins-release/` 执行 `npm publish`。原 `dsh-jenkins/` 的 `@local/dsh-jenkins` 标识保持不变，以免影响正在运行的本地 DSH 安装。
+- **LICENSE**：所有者已确认采用 MIT；`LICENSE` 与 `package.json` 的 `license` 已添加，版权署名 `2026 gjcmj`。
+- **npm 发布**：所有者已确认**不发布 npm**。公开副本仍保留有效的 `name` / `repository` 元数据以便未来选择；不执行 npm publish。原 `dsh-jenkins/` 的 `@local/dsh-jenkins` 标识保持不变，以免影响正在运行的本地 DSH 安装。
 - **平台合规**：本插件为非官方社区插件，不隶属 Jenkins 项目；README 已注明。正式商用/注册前仍建议做商标近似检索；本次命名可用性核查不是法律意见。
 
 ## 7. 公开副本迁移与验证

@@ -113,6 +113,10 @@ npm run check  # 入口与客户端语法检查
 - `docs/design/` — 界面高保真预览与生成脚本
 - `assets/` — 珊瑚版 LAP 品牌素材（`icon.svg` 为透明插件图标）
 
+## License
+
+[MIT](LICENSE) © 2026 gjcmj
+
 ---
 
 非官方社区插件，与 Jenkins 项目无隶属或背书关系；Jenkins 是其各自权利人的商标。
