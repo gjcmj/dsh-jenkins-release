@@ -144,3 +144,18 @@ test('final coral LAP mark is embedded everywhere, including the right-panel tit
   assert.match(source, /h\(JenkinsMark, \{ size: 24, className: 'dsh-jk-head-mark' \}\)/);
   assert.match(source, /className: 'dsh-jk-head-title'/);
 });
+
+test('settings expansion keys isolate connections from projects even when legacy ids match', () => {
+  // Migrated installs can have connection and target both using id "legacy".
+  // Every item toggle, save/delete cleanup and open-state lookup must be kind-qualified.
+  assert.match(source, /function expansionKey\(kind, id\) \{\s+return `\$\{kind\}:\$\{id\}`;/);
+  assert.match(source, /const open = expanded\.has\(expansionKey\('connection', id\)\)/);
+  assert.match(source, /const open = expanded\.has\(expansionKey\('target', id\)\)/);
+  assert.match(source, /toggleItem\('connection', id\)/);
+  assert.match(source, /toggleItem\('target', id\)/);
+  assert.match(source, /next\.delete\(expansionKey\(kind, id\)\)/);
+  assert.doesNotMatch(source, /expanded\.has\(id\)/, 'settings expansion must not key by bare id');
+  assert.doesNotMatch(source, /toggleItem\(id\)/, 'settings toggle must receive the entity kind');
+  assert.doesNotMatch(source, /setExpanded\(\(previous\) => new Set\(previous\)\.add\(id\)\)/);
+  assert.doesNotMatch(source, /setExpanded\(\(previous\) => \{ const next = new Set\(previous\); next\.delete\(id\); return next; \}\)/);
+});

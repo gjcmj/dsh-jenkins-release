@@ -6,7 +6,7 @@
  * package is imported as a runtime dependency.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-jenkins-release',
+  id: '@local/dsh-jenkins',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
@@ -921,6 +921,12 @@ window.__ModuleLoader__.load({
       return `${prefix}${random}`;
     }
 
+    // Connections and projects are separate lists and legacy migration gives
+    // both the id "legacy"; expansion state must never share one key across them.
+    function expansionKey(kind, id) {
+      return `${kind}:${id}`;
+    }
+
     function draftFromView(view) {
       return {
         connections: (Array.isArray(view?.connections) ? view.connections : []).map((connection) => ({
@@ -1208,11 +1214,12 @@ window.__ModuleLoader__.load({
         setFocusTarget(`dsh-jenkins-project-${id}-name`);
       }
 
-      function toggleItem(id) {
+      function toggleItem(kind, id) {
         if (disabled) return;
+        const key = expansionKey(kind, id);
         setExpanded((previous) => {
           const next = new Set(previous);
-          if (next.has(id)) next.delete(id); else next.add(id);
+          if (next.has(key)) next.delete(key); else next.add(key);
           return next;
         });
         setPendingDelete(null);
@@ -1224,7 +1231,7 @@ window.__ModuleLoader__.load({
         if (disabled) return;
         const fresh = draft.connections.find((connection) => !savedConnections.has(connection.id));
         if (fresh !== undefined) {
-          setExpanded((previous) => new Set(previous).add(fresh.id));
+          setExpanded((previous) => new Set(previous).add(expansionKey('connection', fresh.id)));
           focusConnectionName(fresh.id);
           return;
         }
@@ -1235,7 +1242,7 @@ window.__ModuleLoader__.load({
             id, name: '', baseUrl: '', username: '', apiToken: '', clearApiToken: false,
           }],
         }));
-        setExpanded((previous) => new Set(previous).add(id));
+        setExpanded((previous) => new Set(previous).add(expansionKey('connection', id)));
         focusConnectionName(id);
       }
 
@@ -1247,7 +1254,7 @@ window.__ModuleLoader__.load({
         }
         const fresh = draft.targets.find((target) => !savedTargets.has(target.id));
         if (fresh !== undefined) {
-          setExpanded((previous) => new Set(previous).add(fresh.id));
+          setExpanded((previous) => new Set(previous).add(expansionKey('target', fresh.id)));
           focusProjectName(fresh.id);
           return;
         }
@@ -1259,7 +1266,7 @@ window.__ModuleLoader__.load({
             id, name: '', connectionId, buildJob: '', deployJob: '', deployBuildParam: 'BUILD_NUMBER', workspacePaths: '',
           }],
         }));
-        setExpanded((previous) => new Set(previous).add(id));
+        setExpanded((previous) => new Set(previous).add(expansionKey('target', id)));
         focusProjectName(id);
       }
 
@@ -1275,7 +1282,7 @@ window.__ModuleLoader__.load({
           return;
         }
         updateDraft((previous) => ({ ...previous, connections: previous.connections.filter((connection) => connection.id !== id) }));
-        setExpanded((previous) => { const next = new Set(previous); next.delete(id); return next; });
+        setExpanded((previous) => { const next = new Set(previous); next.delete(expansionKey('connection', id)); return next; });
       }
 
       function removeTarget(id) {
@@ -1286,7 +1293,7 @@ window.__ModuleLoader__.load({
           return;
         }
         updateDraft((previous) => ({ ...previous, targets: previous.targets.filter((target) => target.id !== id) }));
-        setExpanded((previous) => { const next = new Set(previous); next.delete(id); return next; });
+        setExpanded((previous) => { const next = new Set(previous); next.delete(expansionKey('target', id)); return next; });
       }
 
       function adoptSavedItem(view, kind, id) {
@@ -1321,16 +1328,16 @@ window.__ModuleLoader__.load({
             view = await apiRequest('/settings', { method: 'PUT', body: JSON.stringify(document) });
             adoptSavedItem(view, 'connection', id);
           } catch (error) {
-            setExpanded((previous) => new Set(previous).add(id));
+            setExpanded((previous) => new Set(previous).add(expansionKey('connection', id)));
             setNotice({ scope: `connection:${id}`, kind: 'error', text: friendlyError(error, t) });
             return;
           }
           if (!andTest) {
-            setExpanded((previous) => { const next = new Set(previous); next.delete(id); return next; });
+            setExpanded((previous) => { const next = new Set(previous); next.delete(expansionKey('connection', id)); return next; });
             return;
           }
           const canonicalName = view.connections.find((candidate) => candidate.id === id)?.name ?? connection.name.trim() ?? t('connectionOptionUnnamed');
-          setExpanded((previous) => new Set(previous).add(id));
+          setExpanded((previous) => new Set(previous).add(expansionKey('connection', id)));
           try {
             const info = await apiRequest('/test', { method: 'POST', body: JSON.stringify({ connectionId: id }) });
             const parts = [t('connectionTestSuccess', { name: canonicalName || t('connectionOptionUnnamed') })];
@@ -1353,7 +1360,7 @@ window.__ModuleLoader__.load({
         setConfirmClearId(null);
         setNotice(null);
         if (!savedConnections.has(target.connectionId)) {
-          setExpanded((previous) => new Set(previous).add(id));
+          setExpanded((previous) => new Set(previous).add(expansionKey('target', id)));
           setNotice({ scope: `project:${id}`, kind: 'info', text: t('saveConnectionFirst') });
           return;
         }
@@ -1368,11 +1375,11 @@ window.__ModuleLoader__.load({
             view = await apiRequest('/settings', { method: 'PUT', body: JSON.stringify(document) });
             adoptSavedItem(view, 'target', id);
           } catch (error) {
-            setExpanded((previous) => new Set(previous).add(id));
+            setExpanded((previous) => new Set(previous).add(expansionKey('target', id)));
             setNotice({ scope: `project:${id}`, kind: 'error', text: friendlyError(error, t) });
             return;
           }
-          setExpanded((previous) => { const next = new Set(previous); next.delete(id); return next; });
+          setExpanded((previous) => { const next = new Set(previous); next.delete(expansionKey('target', id)); return next; });
         } finally {
           setBusy(null);
         }
@@ -1395,7 +1402,7 @@ window.__ModuleLoader__.load({
           setDraft((previous) => kind === 'connection'
             ? { ...previous, connections: previous.connections.filter((connection) => connection.id !== id) }
             : { ...previous, targets: previous.targets.filter((target) => target.id !== id) });
-          setExpanded((previous) => { const next = new Set(previous); next.delete(id); return next; });
+          setExpanded((previous) => { const next = new Set(previous); next.delete(expansionKey(kind, id)); return next; });
           setPendingDelete(null);
         } catch (error) {
           setNotice({ scope: 'global', kind: 'error', text: friendlyError(error, t) });
@@ -1417,7 +1424,7 @@ window.__ModuleLoader__.load({
             ? { ...connection, clearApiToken: true, apiToken: '' } : connection),
         }));
         setConfirmClearId(null);
-        setExpanded((previous) => new Set(previous).add(id));
+        setExpanded((previous) => new Set(previous).add(expansionKey('connection', id)));
         setNotice({ scope: `connection:${id}`, kind: 'info', text: t('tokenWillBeCleared') });
       }
 
@@ -1460,7 +1467,7 @@ window.__ModuleLoader__.load({
         const id = connection.id;
         const savedInfo = savedConnections.get(id);
         const dirty = dirtyConnectionIds.has(id);
-        const open = expanded.has(id);
+        const open = expanded.has(expansionKey('connection', id));
         const referenced = draft.targets.some((target) => target.connectionId === id);
         const fieldId = `dsh-jenkins-connection-${id}`;
         const tokenConfigured = savedInfo?.apiTokenConfigured === true;
@@ -1489,7 +1496,7 @@ window.__ModuleLoader__.load({
             h('button', {
               type: 'button', className: 'dsh-jenkins-item-toggle', 'aria-expanded': false,
               'aria-label': `${t('expandEntity')} ${titleForAria}`, disabled,
-              onClick: () => { toggleItem(id); },
+              onClick: () => { toggleItem('connection', id); },
             },
             h('span', { className: 'dsh-jenkins-chevron' }, h(JkIcon, { name: 'chevronRight', size: 16 })),
             h('span', { className: 'dsh-jenkins-type-icon' }, h(JkIcon, { name: 'server', size: 17 })),
@@ -1515,7 +1522,7 @@ window.__ModuleLoader__.load({
             h('button', {
               type: 'button', className: 'dsh-jenkins-item-toggle is-open', 'aria-expanded': true,
               'aria-label': `${t('collapseEntity')} ${titleForAria}`, disabled,
-              onClick: () => { toggleItem(id); },
+              onClick: () => { toggleItem('connection', id); },
             }, h(JkIcon, { name: 'chevronDown', size: 16 })),
             h('input', {
               id: `${fieldId}-name`, name: 'connectionName', className: 'dsh-jenkins-name-input', type: 'text',
@@ -1579,7 +1586,7 @@ window.__ModuleLoader__.load({
         const id = target.id;
         const savedInfo = savedTargets.get(id);
         const dirty = dirtyTargetIds.has(id);
-        const open = expanded.has(id);
+        const open = expanded.has(expansionKey('target', id));
         const fieldId = `dsh-jenkins-project-${id}`;
         const title = target.name.trim();
         const titleForAria = title || t('projectName');
@@ -1605,7 +1612,7 @@ window.__ModuleLoader__.load({
             },
             h('button', {
               type: 'button', className: 'dsh-jenkins-item-toggle', 'aria-expanded': false,
-              'aria-label': `${t('expandEntity')} ${titleForAria}`, disabled, onClick: () => { toggleItem(id); },
+              'aria-label': `${t('expandEntity')} ${titleForAria}`, disabled, onClick: () => { toggleItem('target', id); },
             },
             h('span', { className: 'dsh-jenkins-chevron' }, h(JkIcon, { name: 'chevronRight', size: 16 })),
             h('span', { className: 'dsh-jenkins-type-icon' }, h(JkIcon, { name: 'branch', size: 17 })),
@@ -1625,7 +1632,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dsh-jenkins-editor-head' },
             h('button', {
               type: 'button', className: 'dsh-jenkins-item-toggle is-open', 'aria-expanded': true,
-              'aria-label': `${t('collapseEntity')} ${titleForAria}`, disabled, onClick: () => { toggleItem(id); },
+              'aria-label': `${t('collapseEntity')} ${titleForAria}`, disabled, onClick: () => { toggleItem('target', id); },
             }, h(JkIcon, { name: 'chevronDown', size: 16 })),
             h('input', {
               id: `${fieldId}-name`, name: 'projectName', className: 'dsh-jenkins-name-input', type: 'text',
@@ -1721,7 +1728,7 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'dsh-jenkins-settings' }, header, content);
     }
 
-    const JENKINS_TAB_ID = 'dsh-jenkins-release/builds';
+    const JENKINS_TAB_ID = '@local/dsh-jenkins/builds';
     const JENKINS_TAB_KIND = 'dshJenkinsBuilds';
     const JENKINS_CHAT_KIND = 'dsh-jenkins-card';
     const JENKINS_CHAT_TOOLS = new Set(['jenkins_build', 'jenkins_release']);

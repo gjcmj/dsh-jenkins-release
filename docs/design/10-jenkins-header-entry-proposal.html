@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Jenkins 顶栏入口 · 交互提案</title>
+<link rel="stylesheet" href="settings-theme.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1600px; height: 1236px; overflow: hidden; }
+  body {
+    font-family: var(--dsh-font-family-text-default);
+    color: var(--dsw-alias-label-primary);
+    background:
+      radial-gradient(900px 600px at 8% 0%, #ffffff 0%, rgba(255,255,255,0) 68%),
+      radial-gradient(820px 640px at 97% 96%, #dce7f7 0%, rgba(255,255,255,0) 64%),
+      linear-gradient(135deg, #e9eef7 0%, #f4f5f8 48%, #e7eef7 100%);
+  }
+  .viewport { position: relative; width: 1600px; height: 1236px; padding: 46px 64px 34px; }
+  .tophead { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+  .eyebrow { display: flex; align-items: center; gap: 9px; margin-bottom: 11px; font-size: 11px; line-height: 1; letter-spacing: .13em; font-weight: 700; color: #63758c; }
+  .eyebrow .mark { width: 20px; height: 20px; display: block; }
+  h1 { margin: 0; font-size: 35px; line-height: 1.18; letter-spacing: -.035em; font-weight: 700; color: #142033; }
+  .lead { margin: 11px 0 0; font-size: 15px; line-height: 1.55; color: #5b6a7e; letter-spacing: .003em; }
+  .verdict { display: inline-flex; align-items: center; gap: 10px; height: 34px; margin-top: 4px; padding: 0 13px; border: 1px solid rgba(102,128,164,.28); border-radius: 999px; background: rgba(255,255,255,.66); color: #46617f; font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: .07em; box-shadow: 0 5px 16px rgba(31,53,96,.06); }
+  .verdict i { width: 7px; height: 7px; border-radius: 50%; background: #E95546; box-shadow: 0 0 0 3px rgba(233,85,70,.12); }
+
+  .card { border: 1px solid rgba(25,42,70,.09); background: var(--dsw-alias-bg-layer-1); box-shadow: 0 18px 44px rgba(31,53,96,.10), 0 3px 9px rgba(31,53,96,.04); }
+
+  /* ============ before / after stage ============ */
+  .stage { border-radius: 22px; overflow: hidden; }
+  .stage-row { display: grid; grid-template-columns: 244px 1fr; align-items: stretch; min-height: 145px; }
+  .stage-row + .stage-row { border-top: 1px solid rgba(25,42,70,.08); }
+  .stage-label { padding: 27px 24px 24px 28px; background: #f7f9fc; border-right: 1px solid rgba(25,42,70,.07); }
+  .stage-row.after .stage-label { background: linear-gradient(160deg, #f1f6fd 0%, #f8faff 100%); }
+  .tag { display: inline-flex; align-items: center; gap: 7px; height: 23px; padding: 0 9px; border-radius: 7px; font-size: 10px; line-height: 1; letter-spacing: .08em; font-weight: 700; }
+  .tag.now { background: #eef1f5; color: #66778b; }
+  .tag.rec { background: #142033; color: #ffffff; }
+  .tag.rec i { width: 5px; height: 5px; border-radius: 50%; background: #ff8a7c; }
+  .stage-title { margin-top: 11px; font-size: 16px; line-height: 1.25; font-weight: 650; letter-spacing: -.015em; color: #1a2a40; }
+  .stage-copy { margin-top: 6px; max-width: 185px; font-size: 11.5px; line-height: 1.58; color: #6b7b8e; }
+  .stage-samples { position: relative; display: flex; align-items: center; padding: 32px 38px 50px 42px; background: #ffffff; }
+  .stage-row.after .stage-samples { background: linear-gradient(90deg, #ffffff 0%, #fcfdff 74%, #f8fbff 100%); }
+
+  .topbar-demo { display: flex; align-items: center; gap: 12px; height: 44px; flex: none; }
+  .tb-icon { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: #667486; flex: none; }
+  .tb-dots { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: #576677; flex: none; }
+  .tb-dsh { width: 35px; height: 35px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; color: #2f4053; background: #eef1f5; flex: none; }
+
+  /* ============ proposed split capsule ============ */
+  .jk-split { display: inline-flex; align-items: stretch; height: 32px; flex: none; border: 1px solid rgba(28,43,68,.17); border-radius: 10px; background: #ffffff; box-shadow: 0 1px 2px rgba(15,30,55,.06); overflow: hidden; }
+  .jk-split .seg { display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: inherit; font-family: inherit; cursor: pointer; }
+  .jk-project { gap: 6px; max-width: 188px; padding: 0 6px 0 7px; font-size: 12.5px; line-height: 1; font-weight: 650; white-space: nowrap; color: #1a2738; }
+  .jk-project img { display: block; width: 18px; height: 18px; flex: none; }
+  .jk-project .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jk-project .caret { flex: none; width: 12px; height: 12px; margin-left: 1px; color: #7d8a99; }
+  .jk-project.hover { background: #f2f4f7; }
+  .jk-project.open { background: #eff5ff; color: #1f4f8f; }
+  .jk-project.open .caret { color: #2e6abb; }
+  .jk-project.unbound { color: #7a8798; font-weight: 550; }
+  .jk-build { gap: 5px; padding: 0 9px; border-left: 1px solid rgba(28,43,68,.12); font-size: 12px; line-height: 1; font-weight: 650; white-space: nowrap; color: #435970; }
+  .jk-build .pulse { width: 15px; height: 15px; color: #4f6c8f; flex: none; }
+  .jk-build.hover { background: #eaf3ff; color: #1f5ea8; }
+  .jk-build.hover .pulse { color: #2366b4; }
+  .jk-build .count { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #4176e6; color: #fff; font-size: 10px; font-weight: 700; font-style: normal; }
+  .jk-build.unbound { color: #748395; }
+  .jk-build.unbound .pulse { color: #8090a2; }
+
+  /* old toolbar */
+  .jk-old { display: inline-flex; align-items: center; gap: 6px; height: 32px; max-width: 196px; padding: 0 7px; border: 1px solid rgba(28,43,68,.15); border-radius: 10px; background: #ffffff; box-shadow: 0 1px 2px rgba(15,30,55,.06); font-size: 12.5px; line-height: 1; font-weight: 650; white-space: nowrap; color: #1a2738; }
+  .jk-old img { width: 18px; height: 18px; display: block; flex: none; }
+  .jk-old .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .jk-old .caret { width: 12px; height: 12px; flex: none; margin-left: 1px; color: #7d8a99; }
+  .jk-old-open { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; color: #7c8998; }
+  .now-callout { position: absolute; left: 510px; top: 21px; display: flex; align-items: center; gap: 6px; font-size: 10px; line-height: 1; color: #d4584c; font-weight: 650; letter-spacing: .01em; }
+  .now-callout svg { width: 21px; height: 21px; color: #e16a5e; }
+
+  .callout { position: absolute; top: 89px; display: flex; align-items: center; gap: 5px; font-size: 10.5px; line-height: 1; color: #526a85; font-weight: 600; white-space: nowrap; }
+  .callout .num { display: inline-flex; width: 15px; height: 15px; align-items: center; justify-content: center; border-radius: 50%; background: #e8f1ff; color: #2464b5; font-size: 9px; font-weight: 750; }
+  .callout.one { left: 43px; }
+  .callout.two { left: 319px; }
+  .callout .line { position: absolute; bottom: 100%; left: 7px; width: 1px; height: 15px; background: linear-gradient(#b8cdea, rgba(184,205,234,0)); }
+  .callout.two .line { left: 7px; }
+  .after-note { position: absolute; right: 31px; top: 38px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 10px; line-height: 1.45; color: #8090a2; text-align: right; }
+  .after-note strong { color: #53677d; font-weight: 650; }
+
+  /* ============ states ============ */
+  .section-head { display: flex; align-items: baseline; gap: 13px; margin: 28px 4px 13px; }
+  .section-head h2 { margin: 0; font-size: 16px; line-height: 1.2; letter-spacing: -.01em; font-weight: 650; color: #203149; }
+  .section-head span { font-size: 10px; letter-spacing: .12em; font-weight: 700; color: #8493a5; }
+  .section-head .rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(45,68,100,.12), rgba(45,68,100,0)); margin-left: 8px; }
+  .states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .state { height: 330px; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
+  .state-head { display: flex; align-items: center; gap: 8px; padding: 19px 21px 0; }
+  .state-head .idx { display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px; border-radius: 7px; background: #eef4fc; color: #366499; font-size: 10px; font-weight: 750; }
+  .state-head h3 { margin: 0; font-size: 12.5px; font-weight: 650; letter-spacing: -.005em; color: #26384f; }
+  .state-head .sub { margin-left: auto; font-size: 10px; color: #91a0b1; }
+  .state-stage { position: relative; flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 31px 20px 0; margin: 15px 17px 0; border-radius: 14px; background: linear-gradient(180deg, #f8fafd 0%, #f3f6fa 100%); border: 1px solid rgba(32,53,84,.055); overflow: hidden; }
+  .state-stage .toolbar { display: flex; align-items: center; gap: 10px; }
+  .state-stage .toolbar .tb-icon { width: 29px; height: 29px; }
+  .state-stage .toolbar .tb-dots { width: 29px; height: 29px; }
+  .state-stage .toolbar .tb-dsh { width: 31px; height: 31px; border-radius: 9px; background: #e9eef5; }
+  .state-copy { padding: 13px 21px 17px; font-size: 11px; line-height: 1.58; color: #6c7d91; }
+  .state-copy strong { color: #3f536b; font-weight: 650; }
+
+  /* tooltip */
+  .tooltip { position: absolute; top: 85px; right: 27px; padding: 9px 11px 10px; border-radius: 10px; background: #202b39; color: #f5f8fc; box-shadow: 0 12px 26px rgba(18,31,50,.24), 0 0 0 1px rgba(255,255,255,.06); }
+  .tooltip::before { content: ''; position: absolute; top: -4px; right: 54px; width: 8px; height: 8px; border-radius: 2px; background: #202b39; transform: rotate(45deg); }
+  .tooltip .tt-title { font-size: 11.5px; line-height: 1.25; font-weight: 650; letter-spacing: .005em; white-space: nowrap; }
+  .tooltip .tt-meta { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 10px; line-height: 1.25; color: #b7c5d7; white-space: nowrap; }
+  .tooltip .tt-meta i { width: 5px; height: 5px; border-radius: 50%; background: #ff8476; box-shadow: 0 0 0 2px rgba(255,132,118,.16); }
+  .focus-ring { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px rgba(65,118,230,.42); border-radius: 10px; }
+
+  /* mini project menu */
+  .menu-demo { position: absolute; top: 77px; left: 22px; right: 22px; padding: 6px; border: 1px solid rgba(24,38,62,.11); border-radius: 15px; background: #ffffff; box-shadow: 0 18px 36px rgba(31,53,96,.17), 0 4px 10px rgba(31,53,96,.07); font-size: 11px; text-align: left; }
+  .menu-top { display: flex; justify-content: space-between; align-items: center; padding: 7px 9px 6px; }
+  .menu-top b { font-size: 10px; letter-spacing: .045em; color: #62748a; font-weight: 700; }
+  .menu-top span { font-size: 9.5px; color: #93a0af; }
+  .menu-row { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 9px; }
+  .menu-row.sel { background: #f2f7ff; }
+  .menu-row .dot { width: 7px; height: 7px; border-radius: 50%; background: #c7d2df; margin: 0 4px; flex: none; }
+  .menu-row.sel .dot { background: #4176e6; }
+  .menu-row .nm { flex: 1; min-width: 0; font-weight: 600; color: #26384e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu-row .meta { color: #8b99a9; font-size: 9.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+  .menu-row .check { width: 13px; height: 13px; color: #4176e6; flex: none; }
+  .menu-sep { height: 1px; background: #eef1f5; margin: 4px 8px; }
+  .menu-unlink { display: flex; align-items: center; gap: 7px; padding: 7px 8px 5px; color: #9a4a43; font-size: 10px; font-weight: 600; }
+
+  /* unbound note */
+  .footrow { display: flex; align-items: center; gap: 26px; margin-top: 18px; padding: 14px 21px; border-radius: 15px; background: rgba(255,255,255,.68); border: 1px solid rgba(31,53,96,.08); box-shadow: 0 6px 18px rgba(31,53,96,.045); }
+  .foot-label { font-size: 10px; line-height: 1; letter-spacing: .09em; font-weight: 700; color: #7c8da2; white-space: nowrap; }
+  .foot-divider { width: 1px; height: 28px; background: rgba(35,53,80,.1); }
+  .foot-item { display: flex; align-items: center; gap: 8px; font-size: 11px; line-height: 1.45; color: #586b82; }
+  .foot-item b { color: #32475f; font-weight: 650; }
+  .foot-item .tiny-dot { width: 5px; height: 5px; border-radius: 50%; background: #a9b8c9; flex: none; }
+  .foot-why { margin-left: auto; display: flex; align-items: center; gap: 7px; font-size: 10.5px; color: #7b8ca0; white-space: nowrap; }
+  .foot-why em { font-style: normal; color: #b25b50; font-weight: 650; }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="tophead">
+    <div>
+      <div class="eyebrow"><img class="mark" src="../../assets/mark-small.svg" alt="">JENKINS · HEADER ENTRY · DESIGN PROPOSAL</div>
+      <h1>一个入口，两个明确动作。</h1>
+      <p class="lead">把“选项目”和“看构建”收进同一个分体胶囊：左边选项目，右边看构建。<br>不再出现第二个像 DSH 侧栏开关的无标签图标。</p>
+    </div>
+    <div class="verdict"><i></i>RECOMMENDED · 分体项目胶囊</div>
+  </div>
+
+  <section class="card stage">
+    <div class="stage-row before">
+      <div class="stage-label">
+        <span class="tag now">现在 · 两个相邻控件</span>
+        <div class="stage-title">相似图标，不同含义</div>
+        <div class="stage-copy">项目胶囊旁边的面板图标没有文字，悬停也无提示；它和 DSH 自带侧栏按钮几乎同形。</div>
+      </div>
+      <div class="stage-samples">
+        <div class="topbar-demo" style="margin-left:28px;">
+          <span class="tb-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+          <span class="jk-old"><img src="../../assets/mark-small.svg" alt=""><span class="name">AI漫剧工作流-Canvas</span><svg class="caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
+          <span class="jk-old-open"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></span>
+          <span class="tb-dots"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>
+          <span class="tb-dsh"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></span>
+        </div>
+        <div class="now-callout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.8 2.4c-.9.5-1.3 1-1.3 1.9"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg>
+          无文字说明 · 无悬停提示 · 与 DSH 按钮难区分
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-row after">
+      <div class="stage-label">
+        <span class="tag rec"><i></i>提案 · 分体项目胶囊</span>
+        <div class="stage-title">一个控件，两个动作</div>
+        <div class="stage-copy">共享外轮廓与品牌标识，中间只用一条细分隔线；项目区和构建区各自独立点击、独立反馈。</div>
+      </div>
+      <div class="stage-samples">
+        <div class="topbar-demo" style="margin-left:28px;">
+          <span class="tb-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+          <span class="jk-split">
+            <span class="seg jk-project"><img src="../../assets/mark-small.svg" alt=""><span class="name">AI漫剧工作流-Canvas</span><svg class="caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
+            <span class="seg jk-build"><svg class="pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg><span>构建</span><i class="count">1</i></span>
+          </span>
+          <span class="tb-dots"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>
+          <span class="tb-dsh"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></span>
+        </div>
+        <div class="callout one"><span class="line"></span><span class="num">1</span>点左侧项目区：打开项目菜单</div>
+        <div class="callout two"><span class="line"></span><span class="num">2</span>点右侧「构建」：打开 Jenkins 面板</div>
+        <div class="after-note"><strong>DSH 原生按钮</strong><span>保持原样 · 不再“撞脸”</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2>交互状态</h2><span>STATES</span><div class="rule"></div>
+  </div>
+
+  <section class="states">
+    <article class="card state">
+      <div class="state-head"><span class="idx">01</span><h3>默认 · 有构建进行中</h3><span class="sub">DEFAULT</span></div>
+      <div class="state-stage">
+        <div class="toolbar">
+          <span class="jk-split">
+            <span class="seg jk-project"><img src="../../assets/mark-small.svg" alt=""><span class="name">AI漫剧工作流-Canvas</span><svg class="caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
+            <span class="seg jk-build"><svg class="pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg><span>构建</span><i class="count">1</i></span>
+          </span>
+          <span class="tb-dots"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>
+          <span class="tb-dsh"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></span>
+        </div>
+      </div>
+      <div class="state-copy"><strong>活跃构建数移到「构建」区</strong>，与打开的面板自然对应；项目名获得更多空间。空闲时计数自动消失，不占位。</div>
+    </article>
+
+    <article class="card state">
+      <div class="state-head"><span class="idx">02</span><h3>悬停 / 键盘聚焦 · 构建区</h3><span class="sub">HOVER · FOCUS</span></div>
+      <div class="state-stage">
+        <div class="toolbar">
+          <span class="jk-split">
+            <span class="seg jk-project"><img src="../../assets/mark-small.svg" alt=""><span class="name">AI漫剧工作流-Canvas</span><svg class="caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
+            <span class="seg jk-build hover focus-ring"><svg class="pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg><span>构建</span></span>
+          </span>
+        </div>
+        <div class="tooltip">
+          <div class="tt-title">打开 Jenkins 构建面板</div>
+          <div class="tt-meta"><i></i>1 个构建正在进行</div>
+        </div>
+      </div>
+      <div class="state-copy"><strong>可见文字 + 自定义 tooltip 双重说明</strong>。悬停给出动作与运行状态；键盘聚焦同样出现，不再只靠猜测图标含义。</div>
+    </article>
+
+    <article class="card state">
+      <div class="state-head"><span class="idx">03</span><h3>点击左侧 · 项目菜单</h3><span class="sub">PICKER OPEN</span></div>
+      <div class="state-stage">
+        <div class="toolbar" style="margin-top:-1px;">
+          <span class="jk-split">
+            <span class="seg jk-project open"><img src="../../assets/mark-small.svg" alt=""><span class="name">AI漫剧工作流-Canvas</span><svg class="caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
+            <span class="seg jk-build"><svg class="pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg><span>构建</span></span>
+          </span>
+        </div>
+        <div class="menu-demo">
+          <div class="menu-top"><b>JENKINS 项目</b><span>此对话</span></div>
+          <div class="menu-row sel"><span class="dot"></span><span class="nm">AI漫剧工作流-Canvas</span><span class="meta">主站 · job/main</span><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.2 8.4 3 3 6.6-6.8"/></svg></div>
+          <div class="menu-row"><span class="dot"></span><span class="nm">Canvas 预览环境</span><span class="meta">预发 · job/preview</span></div>
+          <div class="menu-sep"></div>
+          <div class="menu-unlink"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m18.8 13.7 1.9 1.8a4 4 0 0 1-5.7 5.8l-2.2-1.8M5.2 10.3l-1.9-1.8a4 4 0 0 1 5.7-5.8l2.2 1.8M8.5 15.5l7-7"/></svg>解除当前项目绑定</div>
+        </div>
+      </div>
+      <div class="state-copy"><strong>左侧只负责项目相关操作</strong>，不触发右侧面板；右侧「构建」仍是一键直达。下拉菜单的存在感不再和侧栏开关抢注意力。</div>
+    </article>
+  </section>
+
+  <div class="footrow">
+    <span class="foot-label">未绑定项目</span>
+    <span class="jk-split">
+      <span class="seg jk-project unbound"><img src="../../assets/mark-small.svg" alt=""><span class="name">选择项目</span><svg class="caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
+      <span class="seg jk-build unbound"><svg class="pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg><span>构建</span></span>
+    </span>
+    <span class="foot-item"><b>「选择项目」</b>打开项目菜单；<b>「构建」</b>仍可进入面板完成首次选择。</span>
+    <span class="foot-divider"></span>
+    <span class="foot-why">为什么不把入口藏进菜单？<em>多一次点击、也更难发现；分体胶囊同时保住一键直达和清晰语义。</em></span>
+  </div>
+</div>
+</body>
+</html>
