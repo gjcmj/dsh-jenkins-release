@@ -363,10 +363,10 @@ const optionC = page({
 /* ==================== Option B + C hybrid ==================== */
 
 const optionBC = page({
-  title: '单一 LAP + 统一弹层：未绑定明示的综合方案',
-  eyebrow: 'B + C HYBRID · SINGLE BRAND · UNIFIED POPOVER · EXPLICIT UNBOUND',
-  lead: '融合 B 的状态表达与 C 的交互：绑定态只有一个 <b>32×32 px 的 LAP</b>；悬停仅显示提示；点击打开统一弹层——首行直达构建面板，下面直接切换项目或解绑；未绑定沿用 B 的<b>去色 Logo + ! +「选择项目」</b>明确 CTA。',
-  verdict: 'B + C 综合 · 统一图标 / 统一入口 / 明确异常',
+  title: '单一 LAP + 统一弹层：纯图标警示的综合方案',
+  eyebrow: 'B + C HYBRID · SINGLE BRAND · UNIFIED POPOVER · ICON-ONLY UNBOUND',
+  lead: '融合 B 的状态表达与 C 的交互：顶栏始终只有一个 <b>32×32 px 的 LAP</b>；悬停仅显示提示；点击打开统一弹层——首行直达构建面板，下面直接切换项目或解绑；未绑定仍保留同一个图标，用<b>去色 Logo + 虚线红框 + ! 角标</b>警示，不再展开文字 CTA。',
+  verdict: 'B + C 综合 · 统一图标 / 统一入口 / 图标化异常',
   body: `
   <section class="card stage">
     ${topbar(brandB({ badge: true }))}
@@ -386,9 +386,9 @@ const optionBC = page({
       <div class="state-copy"><strong>沿用 B：悬停仅显示 tooltip，不是菜单。</strong>内容为动作 + 当前项目 + 运行状态。因点击 LAP 打开的是统一弹层，提示写「打开 Jenkins 快捷入口」，不写「打开面板」。</div>
     </article>
     <article class="card state">
-      <div class="state-head"><span class="idx">03</span><h3>未绑定 · 展开明确 CTA</h3><span class="sub">UNBOUND</span></div>
-      <div class="state-stage"><div class="toolbar"><span class="unbound-wrap">${brandB({ unbound: true, alert: true })}<span class="unbound-pill"><b>选择项目</b>${ICON.chevronSmall}</span></span></div></div>
-      <div class="state-copy"><strong>沿用 B：未绑定一眼可见。</strong>虚线框、去色 Logo、珊瑚色 ! 角标，外加只在未绑定时出现的「选择项目」文字按钮。点击 LAP 或该按钮都会打开同一个弹层，选择项目后立即收拢回纯 LAP。</div>
+      <div class="state-head"><span class="idx">03</span><h3>未绑定 · 只保留图标警示</h3><span class="sub">UNBOUND</span></div>
+      <div class="state-stage"><div class="toolbar">${brandB({ unbound: true, alert: true })}</div></div>
+      <div class="state-copy"><strong>未绑定不再外挂文字按钮。</strong>仍只保留同一个 32×32 px LAP：去色 Logo、虚线红框与珊瑚色 ! 角标已经足够提示；悬停 tooltip 说明尚未选择项目，点击图标仍打开统一弹层并列出可选项目，选择后立即收拢回彩色单 LAP。</div>
     </article>
     <article class="card state">
       <div class="state-head"><span class="idx">04</span><h3>点击 LAP · 统一弹层</h3><span class="sub">UNIFIED POPOVER</span></div>
@@ -405,7 +405,7 @@ const optionBC = page({
       <div class="state-copy"><strong>沿用 C：点击 LAP 打开统一弹层。</strong>首行直达构建面板，下方切换项目与解除绑定都在同一处；不用把项目选择器搬进右侧面板。</div>
     </article>
   </section>
-  <div class="takeaway"><span class="tk-label">综合取舍</span><span><b>得到：</b>32 px 纯 LAP 与其它 icon 完全同构；项目切换、解除绑定留在顶栏同一弹层；未绑定沿用 B 的明确文字 CTA。<em>代价：</em>面板从一键变两步；tooltip 必须准确写「打开 Jenkins 快捷入口」。</span></div>
+  <div class="takeaway"><span class="tk-label">综合取舍</span><span><b>得到：</b>32 px 纯 LAP 与其它 icon 完全同构；项目切换、解除绑定留在顶栏同一弹层；未绑定仍保留同一个图标，只用去色 / 虚线 / ! 角标警示，不为提示额外增加文字按钮。<em>代价：</em>未绑定需要靠角标、tooltip 或点开弹层理解；面板从一键变两步；tooltip 必须准确写「打开 Jenkins 快捷入口」。</span></div>
   `,
 });
 

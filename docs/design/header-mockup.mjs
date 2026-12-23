@@ -47,7 +47,6 @@ function compactEntry({ variant = 'short', open = false } = {}) {
     <button type="button" class="jk-brand-button${state.unbound ? ' is-unbound' : ''}${open ? ' is-open' : ''}" aria-label="打开 Jenkins 快捷入口" aria-haspopup="menu" aria-expanded="${open}">
       <span class="jk-mark">${jmark(20)}</span>${alert}${badge}
     </button>
-    ${state.unbound ? `<button type="button" class="jk-unbound-cta"><span>选择项目</span>${icon('chevronDown', 11)}</button>` : ''}
     ${open ? projectMenu(variant) : ''}
   </div>`;
 }
@@ -176,8 +175,6 @@ button { font: inherit; }
 .jk-brand-button.is-unbound .jmark { filter: grayscale(1); opacity: 0.42; }
 .jk-alert { position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border: 2px solid var(--dsw-alias-bg-layer-1); border-radius: 999px; background: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-label-on-color); font-size: 11px; line-height: 1; font-weight: 700; font-style: normal; }
 .jk-count { position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; flex: none; border: 2px solid var(--dsw-alias-bg-layer-1); border-radius: 999px; background: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-label-primary-foreground); font-size: 10px; line-height: 1; font-weight: 700; font-style: normal; }
-.jk-unbound-cta { display: inline-flex; align-items: center; gap: 4px; height: 28px; flex: none; padding: 0 7px 0 9px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, var(--dsw-alias-bg-layer-1)); color: var(--dsw-alias-state-error-primary); font-size: 11.5px; line-height: 1; font-weight: 600; white-space: nowrap; }
-.jk-unbound-cta .icon { width: 11px; height: 11px; flex: none; }
 .jk-quick-action { display: flex; align-items: center; gap: 9px; width: 100%; margin: 2px 0; padding: 8px 9px 8px 7px; border: 0; border-radius: 11px; background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); color: var(--dsw-alias-label-primary); text-align: left; }
 .jk-quick-action-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-state-business-primary); box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); }
 .jk-quick-action-icon .icon { width: 16px; height: 16px; }

@@ -118,7 +118,8 @@ test('Jenkins sidebar, header entry, and live chat cards are wired through publi
   assert.match(source, /apiRequest\('\/session-target'/);
   assert.match(source, /className: 'dsh-jk-project-menu'/);
   assert.match(source, /dsh-jk-brand-button/);
-  assert.match(source, /dsh-jk-unbound-cta/);
+  assert.doesNotMatch(source, /dsh-jk-unbound-cta/);
+  assert.doesNotMatch(source, /unboundCta/);
   assert.match(source, /dsh-jk-quick-action/);
   assert.match(source, /dsh-jk-menu-item/);
   assert.match(source, /dsh-jk-unlink-button/);
@@ -173,22 +174,20 @@ test('settings expansion keys isolate connections from projects even when legacy
   assert.doesNotMatch(source, /setExpanded\(\(previous\) => \{ const next = new Set\(previous\); next\.delete\(id\); return next; \}\)/);
 });
 
-test('header entry is a single LAP brand button: explicit unbound CTA and one unified quick menu', () => {
+test('header entry is one LAP brand button: icon-only unbound warning and one unified quick menu', () => {
   const headerStart = source.indexOf('function JenkinsHeaderEntry');
   assert.ok(headerStart > 0, 'JenkinsHeaderEntry must exist');
   const headerEnd = source.indexOf('    function BuildRow', headerStart);
   assert.ok(headerEnd > headerStart, 'JenkinsHeaderEntry boundary must resolve');
   const header = source.slice(headerStart, headerEnd);
   const triggerStart = header.indexOf('const trigger = h(');
-  const unboundStart = header.indexOf('const unboundCta =');
   const menuStart = header.indexOf('let menu = null;');
-  assert.ok(triggerStart > 0 && unboundStart > triggerStart && menuStart > unboundStart, 'trigger, CTA and menu boundaries must resolve');
-  const triggerButton = header.slice(triggerStart, unboundStart);
-  const unboundCta = header.slice(unboundStart, menuStart);
+  assert.ok(triggerStart > 0 && menuStart > triggerStart, 'trigger and menu boundaries must resolve');
+  const triggerButton = header.slice(triggerStart, menuStart);
   const menuBlock = header.slice(menuStart);
 
   // One 32x32 brand button replaces the long capsule, its text button and the generic panel glyph.
-  assert.match(source, /\.dsh-jk-header-entry \{ position: relative; display: inline-flex; align-items: center; gap: 7px;/);
+  assert.match(source, /\.dsh-jk-header-entry \{ position: relative; display: inline-flex; align-items: center; flex: none;/);
   assert.match(source, /\.dsh-jk-brand-button \{ position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;/);
   assert.match(header, /className: `dsh-jk-brand-button\$\{target === null \? ' is-unbound' : ''\}\$\{menuOpen \? ' is-open' : ''\}`/);
   assert.doesNotMatch(source, /dsh-jk-entry-open|dsh-jk-build-button|dsh-jk-split|uiTargetBuildsShort/, 'old long-entry UI must stay removed');
@@ -199,19 +198,20 @@ test('header entry is a single LAP brand button: explicit unbound CTA and one un
   assert.match(triggerButton, /'aria-describedby': brandTooltipId/);
   assert.doesNotMatch(triggerButton, /\btitle:/, 'tooltip is custom, not a native title attribute');
 
-  // Bound: count badge; unbound: coral alert badge and a temporary text CTA.
+  // Bound: count badge; unbound: coral alert badge on the same icon-only button — no adjacent text CTA.
   assert.match(header, /const activeLabel = active > 99 \? '99\+' : String\(active\);/);
   assert.match(header, /const badge = active > 0 \? h\('i', \{ className: 'dsh-jk-count', 'aria-hidden': true \}, activeLabel\) : null;/);
   assert.match(triggerButton, /target === null \? h\('i', \{ className: 'dsh-jk-alert', 'aria-hidden': true \}, '!'\) : badge/);
-  assert.match(header, /const unboundCtaLabel = t\('uiTargetUnbound'\);/);
-  assert.match(header, /const unboundCta = target === null \? h\('button', \{/);
-  assert.match(unboundCta, /className: `dsh-jk-unbound-cta\$\{menuOpen \? ' is-open' : ''\}`/);
-  assert.match(unboundCta, /h\('span', null, unboundCtaLabel\)/);
-  assert.match(unboundCta, /h\(JkIcon, \{ name: 'chevronDown', size: 11 \}\)\) : null;/);
+  assert.match(header, /const triggerAria = target === null \? t\('uiTargetUnbound'\) : t\('uiTargetQuickEntryAria'\);/);
+  assert.match(triggerButton, /h\(JenkinsMark, \{ size: 20 \}\)/);
+  assert.doesNotMatch(triggerButton, /chevronDown/, 'unbound state must not render a chevron beside the icon');
+  assert.doesNotMatch(header, /unboundCta|dsh-jk-unbound-cta/, 'unbound state must not add a second text button or CTA');
+  assert.match(header, /trigger,\s+menu\);/);
   assert.match(source, /\.dsh-jk-brand-button\.is-unbound \{ border-style: dashed; border-color: color-mix\(in srgb, var\(--dsw-alias-state-error-primary\) 52%, var\(--dsw-alias-border-l2\)\);/);
   assert.match(source, /\.dsh-jk-brand-button\.is-unbound \.dsh-jk-mark \{ filter: grayscale\(1\); opacity: 0\.42; \}/);
   assert.match(source, /\.dsh-jk-alert \{ position: absolute; top: -6px; right: -6px;[^}]*background: var\(--dsw-alias-state-error-primary\);/);
-  assert.match(source, /\.dsh-jk-unbound-cta \{ display: inline-flex;[^}]*color: var\(--dsw-alias-state-error-primary\);/);
+  assert.doesNotMatch(source, /\.dsh-jk-unbound-cta/);
+  assert.doesNotMatch(source, /uiTargetUnboundCta/);
 
   // Hover/focus tooltip is informational only; it never obeys a native title.
   assert.match(triggerButton, /h\('span', \{ id: brandTooltipId, role: 'tooltip', className: 'dsh-jk-brand-tooltip' \}/);
@@ -222,7 +222,7 @@ test('header entry is a single LAP brand button: explicit unbound CTA and one un
   assert.match(triggerButton, /t\('uiTargetBuildActiveStatus', \{ count: activeLabel \}\)/);
   assert.match(source, /\.dsh-jk-brand-tooltip \{ position: absolute; top: calc\(100% \+ 11px\); left: 50%;[^}]*opacity: 0; visibility: hidden; transform: translateX\(-50%\) translateY\(-2px\);/);
   assert.match(source, /\.dsh-jk-header-entry:not\(\.is-menu-open\) \.dsh-jk-brand-button:hover:not\(:disabled\) > \.dsh-jk-brand-tooltip, \.dsh-jk-header-entry:not\(\.is-menu-open\) \.dsh-jk-brand-button:focus-visible > \.dsh-jk-brand-tooltip \{ opacity: 1; visibility: visible; transform: translateX\(-50%\) translateY\(0\); \}/);
-  assert.match(source, /\.dsh-jk-brand-button:focus-visible, \.dsh-jk-unbound-cta:focus-visible, \.dsh-jk-quick-action:focus-visible,/);
+  assert.match(source, /\.dsh-jk-brand-button:focus-visible, \.dsh-jk-quick-action:focus-visible,/);
 
   // Clicking the LAP opens one menu whose first action is the panel shortcut; projects and unbind follow.
   assert.match(menuBlock, /const quickAction = target === null \? null : h\('button', \{/);
@@ -245,6 +245,8 @@ test('header entry is a single LAP brand button: explicit unbound CTA and one un
   const en = objectLiteralAfter('const en = ');
   assert.equal(zh.uiTargetQuickEntryAria, '打开 Jenkins 快捷入口');
   assert.equal(en.uiTargetQuickEntryAria, 'Open Jenkins quick menu');
+  assert.equal(zh.uiTargetUnbound, '选择项目');
+  assert.equal(en.uiTargetUnbound, 'Choose project');
   assert.equal(typeof zh.uiTargetMenuSwitchTitle, 'string');
   assert.equal(typeof en.uiTargetMenuSwitchTitle, 'string');
   assert.match(zh.uiTargetTooltipProject, /\{name\}/);

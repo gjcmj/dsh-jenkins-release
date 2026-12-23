@@ -664,7 +664,7 @@ window.__ModuleLoader__.load({
 }
 
 /* Jenkins build entry, right-sidebar activity, and tool-result card. */
-.dsh-jk-header-entry { position: relative; display: inline-flex; align-items: center; gap: 7px; flex: none; box-sizing: border-box; }
+.dsh-jk-header-entry { position: relative; display: inline-flex; align-items: center; flex: none; box-sizing: border-box; }
 .dsh-jk-header-entry * { box-sizing: border-box; }
 .dsh-jk-brand-button { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; padding: 0; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, var(--dsw-alias-border-l2)); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease; }
 .dsh-jk-brand-button .dsh-jk-mark { width: 20px; height: 20px; display: block; flex: none; }
@@ -674,13 +674,10 @@ window.__ModuleLoader__.load({
 .dsh-jk-brand-button.is-unbound .dsh-jk-mark { filter: grayscale(1); opacity: 0.42; }
 .dsh-jk-brand-button.is-unbound:hover:not(:disabled), .dsh-jk-brand-button.is-unbound:focus-visible, .dsh-jk-brand-button.is-unbound.is-open { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, var(--dsw-alias-bg-layer-1)); border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 60%, var(--dsw-alias-border-l2)); }
 .dsh-jk-brand-button.is-unbound.is-open { box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent); }
-.dsh-jk-brand-button:disabled, .dsh-jk-unbound-cta:disabled { cursor: default; opacity: 0.65; }
+.dsh-jk-brand-button:disabled { cursor: default; opacity: 0.65; }
 .dsh-jk-brand-button > .dsh-jk-count { position: absolute; top: -6px; right: -6px; border: 2px solid var(--dsw-alias-bg-layer-1); }
 .dsh-jk-alert { position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex: none; border: 2px solid var(--dsw-alias-bg-layer-1); border-radius: 999px; background: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-label-on-color); font-size: 11px; line-height: 1; font-weight: 700; font-style: normal; pointer-events: none; }
-.dsh-jk-unbound-cta { display: inline-flex; align-items: center; gap: 4px; height: 28px; flex: none; padding: 0 7px 0 9px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, var(--dsw-alias-bg-layer-1)); color: var(--dsw-alias-state-error-primary); font: inherit; font-size: 11.5px; line-height: 1; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 120ms ease; }
-.dsh-jk-unbound-cta .icon { width: 11px; height: 11px; flex: none; }
-.dsh-jk-unbound-cta:hover:not(:disabled), .dsh-jk-unbound-cta:focus-visible, .dsh-jk-unbound-cta.is-open { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 14%, var(--dsw-alias-bg-layer-1)); }
-.dsh-jk-brand-button:focus-visible, .dsh-jk-unbound-cta:focus-visible, .dsh-jk-quick-action:focus-visible, .dsh-jk-menu-item:focus-visible, .dsh-jk-unlink-button:focus-visible, .dsh-jk-unbind-btn:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
+.dsh-jk-brand-button:focus-visible, .dsh-jk-quick-action:focus-visible, .dsh-jk-menu-item:focus-visible, .dsh-jk-unlink-button:focus-visible, .dsh-jk-unbind-btn:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
 .dsh-jk-brand-button.is-unbound:focus-visible { outline-color: var(--dsw-alias-state-error-primary); }
 .dsh-jk-tab-mark { width: 16px; height: 16px; }
 .dsh-jk-brand-tooltip { position: absolute; top: calc(100% + 11px); left: 50%; z-index: 1100; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: max-content; max-width: min(320px, calc(100vw - 24px)); padding: 9px 11px 10px; border-radius: 10px; background: var(--dsw-alias-label-primary); color: var(--dsw-alias-bg-layer-1); box-shadow: 0 12px 26px color-mix(in srgb, var(--dsw-alias-label-primary) 24%, transparent), 0 0 0 1px color-mix(in srgb, var(--dsw-alias-bg-layer-1) 8%, transparent); text-align: left; overflow-wrap: anywhere; pointer-events: none; opacity: 0; visibility: hidden; transform: translateX(-50%) translateY(-2px); transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease; }
@@ -926,7 +923,7 @@ window.__ModuleLoader__.load({
 
 @media (prefers-reduced-motion: reduce) {
   .dsh-jk-spin { animation: none; }
-  .dsh-jk-brand-tooltip, .dsh-jk-brand-button, .dsh-jk-unbound-cta, .dsh-jk-quick-action { transition: none; }
+  .dsh-jk-brand-tooltip, .dsh-jk-brand-button, .dsh-jk-quick-action { transition: none; }
   .dsh-jk-build-progress::after, .dsh-jk-tool-progress::after { animation: none; transform: translateX(70%); }
   .dsh-jk-skeleton-row { animation: none; }
   .dsh-jk-build { transition: none; }
@@ -2343,8 +2340,7 @@ window.__ModuleLoader__.load({
       const badge = active > 0 ? h('i', { className: 'dsh-jk-count', 'aria-hidden': true }, activeLabel) : null;
       const brandTooltipId = 'dsh-jk-brand-tooltip';
       const quickMenuId = 'dsh-jk-quick-menu';
-      const triggerAria = t('uiTargetQuickEntryAria');
-      const unboundCtaLabel = t('uiTargetUnbound');
+      const triggerAria = target === null ? t('uiTargetUnbound') : t('uiTargetQuickEntryAria');
 
       React.useEffect(() => {
         if (!menuOpen) return undefined;
@@ -2460,15 +2456,6 @@ window.__ModuleLoader__.load({
           h('i', { 'aria-hidden': true }),
           t('uiTargetBuildActiveStatus', { count: activeLabel })) : null));
 
-      const unboundCta = target === null ? h('button', {
-        type: 'button', className: `dsh-jk-unbound-cta${menuOpen ? ' is-open' : ''}`,
-        'aria-haspopup': 'menu', 'aria-expanded': menuOpen,
-        'aria-controls': menuOpen ? quickMenuId : undefined,
-        disabled: pending !== null, onClick: toggleMenu,
-      },
-      h('span', null, unboundCtaLabel),
-      h(JkIcon, { name: 'chevronDown', size: 11 })) : null;
-
       let menu = null;
       if (menuOpen) {
         const quickAction = target === null ? null : h('button', {
@@ -2540,7 +2527,7 @@ window.__ModuleLoader__.load({
       return h('div', {
         ref: rootRef, className: `dsh-jk-header-entry${menuOpen ? ' is-menu-open' : ''}`,
       },
-      trigger, unboundCta,
+      trigger,
       menu);
     }
 
