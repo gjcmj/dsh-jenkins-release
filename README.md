@@ -34,7 +34,7 @@
 
 ![Jenkins 项目菜单](docs/design/08-jenkins-project-picker.png)
 
-多个项目时，从顶栏显式选择；同一对话可随时切换，或只解除当前对话的关联——不会删除项目配置，也不影响其他对话。
+每个新对话都从顶栏显式选择自己的项目——即使全局只配置了一个项目，也不会静默显示为已绑定。同一对话可随时切换，或只解除当前对话的关联——不会删除项目配置，也不影响其他对话。
 
 ### 构建详情与追溯
 
@@ -57,8 +57,6 @@ dsh plugin add github:gjcmj/dsh-jenkins-release
 ```
 
 也可以在 **插件** 页面选择 **Add plugin**，填入 `github:gjcmj/dsh-jenkins-release`。当前通过 GitHub 安装；发布到 npm 后可改用包名 `dsh-jenkins-release`。
-
-不想从源码安装时，可下载 [GitHub Release](https://github.com/gjcmj/dsh-jenkins-release/releases/latest) 中的 `dsh-jenkins-release.tgz`，在 **Add plugin** 中填写它的本机绝对路径，或执行 `dsh plugin add /absolute/path/to/dsh-jenkins-release.tgz`。
 
 需要 DeepSeek Harness `^0.3.0-rc.4`（实测 `0.3.0-rc.4`）与 Node.js 22 或更新版本。
 
@@ -114,10 +112,6 @@ npm run check  # 入口与客户端语法检查
 - `client.js` — 设置页、右侧栏面板、顶栏入口与实时对话卡片
 - `docs/design/` — 界面高保真预览与生成脚本
 - `assets/` — 珊瑚版 LAP 品牌素材（`icon.svg` 为透明插件图标）
-
-## License
-
-[MIT](LICENSE) © 2026 gjcmj
 
 ---
 

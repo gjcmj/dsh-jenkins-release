@@ -119,7 +119,64 @@ test('multiple projects remain unbound until the user selects one; workspace mat
   }
 });
 
-test('explicit unlink stays unbound even with workspace or single-project fallback, and can be rebound', async () => {
+test('a conversation with only one configured project stays unbound until explicitly selected', async () => {
+  const server = new MockJenkins();
+  await server.start();
+  try {
+    const h = makeHarness(server, {
+      targets: [
+        { id: 'target_solo', name: 'Solo 发布', connectionId: 'conn_web', buildJob: 'web-build', deployJob: '', deployBuildParam: 'BUILD_NUMBER', workspacePaths: [] },
+      ],
+    });
+    const args = { sessionId: 'session-new', cwd: '/work/not-mapped' };
+    const snapshot = await h.runtime.getActivitySnapshot(args);
+    assert.equal(snapshot.target, null, 'single project must not be shown as a conversation binding');
+    assert.equal(snapshot.targetRequired, true);
+    assert.equal(snapshot.reason, 'JENKINS_TARGET_REQUIRED');
+    assert.equal(snapshot.targetDetached, false);
+    assert.equal(snapshot.activeCount, 0);
+    assert.deepEqual(snapshot.targets.map((item) => item.name), ['Solo 发布']);
+    assert.equal(h.bindings.targetFor('session-new'), null, 'single-project fallback must not persist a binding');
+
+    const view = await h.runtime.getSessionTargetView(args);
+    assert.equal(view.target, null);
+    assert.equal(view.source, null);
+    assert.equal(view.reason, 'JENKINS_TARGET_REQUIRED');
+    assert.equal(view.targetDetached, false);
+
+    const requestsBefore = server.requests.length;
+    const overview = await h.runtime.runOverview(args);
+    assert.equal(overview.configured, false);
+    assert.equal(overview.reason, 'JENKINS_TARGET_REQUIRED');
+    assert.match(overview.message, /即使只配置了一个项目/u);
+    await assert.rejects(h.runtime.runBuild({ ...args, timeoutSeconds: 5 }), (error) => {
+      assert.equal(error.code, 'JENKINS_TARGET_REQUIRED');
+      assert.match(error.message, /Solo 发布/u);
+      return true;
+    });
+    await assert.rejects(h.runtime.runRelease({ ...args, timeoutSeconds: 5 }), (error) => error.code === 'JENKINS_TARGET_REQUIRED');
+    await assert.rejects(h.runtime.runLogs(args), (error) => error.code === 'JENKINS_TARGET_REQUIRED');
+    assert.equal(server.requests.length, requestsBefore, 'an unbound conversation never contacts Jenkins, even with one project');
+
+    // Only an explicit user choice makes the sole project available to this conversation.
+    await h.runtime.setSessionTarget({ sessionId: 'session-new', targetId: 'target_solo' });
+    assert.equal(h.bindings.targetFor('session-new'), 'target_solo');
+    const bound = await h.runtime.getActivitySnapshot(args);
+    assert.equal(bound.target.id, 'target_solo');
+    assert.equal(bound.targetSource, 'binding');
+    assert.equal(bound.targetRequired, undefined);
+
+    // Context-free direct runtime calls (no conversation id) keep the old
+    // convenience fallback for internal/unit usage; a conversation never sees it.
+    const contextFree = await h.runtime.getActivitySnapshot({ cwd: '/work/not-mapped' });
+    assert.equal(contextFree.target.id, 'target_solo');
+    assert.equal(contextFree.targetSource, 'single');
+  } finally {
+    await server.close();
+  }
+});
+
+test('explicit unlink stays unbound even with workspace matching or a single project, and can be rebound', async () => {
   const server = new MockJenkins();
   await server.start();
   try {
@@ -165,7 +222,7 @@ test('explicit unlink stays unbound even with workspace or single-project fallba
     assert.equal(server.requests.length, requestsBefore, 'an unlinked conversation never contacts Jenkins');
     assert.equal((await h.runtime.getActivitySnapshot({ sessionId: 'session-keep' })).target.id, 'target_web');
 
-    // Even the single-project fallback must respect the explicit tombstone.
+    // A single-project conversation with an explicit tombstone stays detached.
     const single = makeHarness(server, {
       targets: [
         { id: 'target_solo', name: 'Solo 发布', connectionId: 'conn_web', buildJob: 'web-build', deployJob: '', deployBuildParam: 'BUILD_NUMBER', workspacePaths: ['/work/solo'] },

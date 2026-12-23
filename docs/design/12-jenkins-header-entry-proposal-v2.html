@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Jenkins 顶栏入口 · 更短方案</title>
+<link rel="stylesheet" href="settings-theme.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1600px; height: 1248px; overflow: hidden; }
+  body {
+    font-family: var(--dsh-font-family-text-default);
+    color: var(--dsw-alias-label-primary);
+    background:
+      radial-gradient(880px 620px at 8% 0%, #ffffff 0%, rgba(255,255,255,0) 68%),
+      radial-gradient(820px 640px at 97% 96%, #dce7f7 0%, rgba(255,255,255,0) 64%),
+      linear-gradient(135deg, #e9eef7 0%, #f4f5f8 48%, #e7eef7 100%);
+  }
+  .viewport { position: relative; width: 1600px; height: 1248px; padding: 44px 64px 30px; }
+  .tophead { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; }
+  .eyebrow { display: flex; align-items: center; gap: 9px; margin-bottom: 11px; font-size: 11px; line-height: 1; letter-spacing: .13em; font-weight: 700; color: #63758c; }
+  .eyebrow img { width: 20px; height: 20px; display: block; }
+  h1 { margin: 0; font-size: 35px; line-height: 1.18; letter-spacing: -.035em; font-weight: 700; color: #142033; }
+  .lead { margin: 11px 0 0; max-width: 1080px; font-size: 15px; line-height: 1.55; color: #5b6a7e; letter-spacing: .003em; }
+  .verdict { display: inline-flex; align-items: center; gap: 10px; height: 34px; margin-top: 4px; padding: 0 13px; border: 1px solid rgba(102,128,164,.28); border-radius: 999px; background: rgba(255,255,255,.68); color: #46617f; font-size: 10.5px; line-height: 1; font-weight: 700; letter-spacing: .06em; white-space: nowrap; box-shadow: 0 5px 16px rgba(31,53,96,.06); }
+  .verdict i { width: 7px; height: 7px; border-radius: 50%; background: #E95546; box-shadow: 0 0 0 3px rgba(233,85,70,.12); }
+  .card { border: 1px solid rgba(25,42,70,.09); background: var(--dsw-alias-bg-layer-1); box-shadow: 0 18px 44px rgba(31,53,96,.10), 0 3px 9px rgba(31,53,96,.04); }
+
+  /* ============ before / after ============ */
+  .stage { border-radius: 22px; overflow: hidden; }
+  .stage-row { display: grid; grid-template-columns: 250px 1fr; align-items: stretch; min-height: 148px; }
+  .stage-row + .stage-row { border-top: 1px solid rgba(25,42,70,.08); }
+  .stage-label { padding: 25px 22px 22px 28px; background: #f7f9fc; border-right: 1px solid rgba(25,42,70,.07); }
+  .stage-row.after .stage-label { background: linear-gradient(160deg, #f1f6fd 0%, #f8faff 100%); }
+  .tag { display: inline-flex; align-items: center; gap: 7px; height: 23px; padding: 0 9px; border-radius: 7px; font-size: 10px; line-height: 1; letter-spacing: .07em; font-weight: 700; }
+  .tag.now { background: #eef1f5; color: #66778b; }
+  .tag.rec { background: #142033; color: #ffffff; }
+  .tag.rec i { width: 5px; height: 5px; border-radius: 50%; background: #ff8a7c; }
+  .stage-title { margin-top: 10px; font-size: 16px; line-height: 1.25; font-weight: 650; letter-spacing: -.015em; color: #1a2a40; }
+  .stage-copy { margin-top: 6px; max-width: 195px; font-size: 11.5px; line-height: 1.58; color: #6b7b8e; }
+  .stage-copy b { color: #354c66; font-weight: 650; }
+  .stage-samples { position: relative; display: flex; align-items: flex-start; padding: 28px 38px 49px 42px; background: #ffffff; }
+  .stage-row.after .stage-samples { background: linear-gradient(90deg, #ffffff 0%, #fcfdff 74%, #f8fbff 100%); }
+
+  .topbar-demo { display: flex; align-items: center; gap: 10px; height: 44px; flex: none; margin-left: 26px; }
+  .tb-icon { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: #667486; flex: none; }
+  .tb-dots { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: #576677; flex: none; }
+  .tb-dsh { width: 35px; height: 35px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; color: #2f4053; background: #eef1f5; flex: none; }
+
+  /* current long split capsule, using live theme tokens */
+  .old-split { display: inline-flex; align-items: stretch; height: 30px; flex: none; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, var(--dsw-alias-border-l2)); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); }
+  .old-split .old-left { display: inline-flex; align-items: center; gap: 6px; max-width: 188px; padding: 0 6px 0 7px; font-size: 12.5px; line-height: 1; font-weight: 600; white-space: nowrap; color: var(--dsw-alias-label-primary); }
+  .old-split .old-left img { width: 18px; height: 18px; display: block; flex: none; }
+  .old-split .old-left svg { width: 12px; height: 12px; flex: none; color: var(--dsw-alias-label-tertiary); margin-left: 1px; }
+  .old-split .old-right { display: inline-flex; align-items: center; gap: 5px; padding: 0 9px; border-left: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 11%, transparent); font-size: 12px; line-height: 1; font-weight: 600; color: var(--dsw-alias-label-secondary); white-space: nowrap; }
+  .old-split .old-right svg { width: 15px; height: 15px; flex: none; }
+  .old-count { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-bg-base); font-size: 10px; line-height: 1; font-weight: 700; font-style: normal; }
+  .old-callout { position: absolute; left: 356px; top: 17px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px; background: #fff1ee; color: #b34e43; font-size: 10px; line-height: 1; font-weight: 700; white-space: nowrap; }
+  .old-callout b { font-weight: 750; }
+
+  /* ============ proposed ghost picker + brand button ============ */
+  .jk-group { display: inline-flex; align-items: center; gap: 7px; flex: none; }
+  .jk-picker { display: inline-flex; align-items: center; gap: 6px; height: 30px; max-width: 186px; padding: 0 5px 0 7px; border: 0; border-radius: 9px; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 12.5px; line-height: 1; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 120ms ease, color 120ms ease; }
+  .jk-picker .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jk-picker .caret { display: inline-flex; flex: none; margin-left: 1px; color: var(--dsw-alias-label-tertiary); }
+  .jk-picker.hover { background: var(--dsw-alias-interactive-bg-hover); }
+  .jk-picker.open { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 68%, var(--dsw-alias-label-primary)); }
+  .jk-picker.open .caret { color: var(--dsw-alias-state-business-primary); }
+  .jk-picker.unbound { color: var(--dsw-alias-label-secondary); font-weight: 500; }
+  .jk-picker:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
+  .jk-brand { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; padding: 0; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, var(--dsw-alias-border-l2)); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; }
+  .jk-brand img { display: block; width: 20px; height: 20px; flex: none; }
+  .jk-brand:hover, .jk-brand.demo-hover { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, var(--dsw-alias-border-l2)); }
+  .jk-brand:focus-visible, .jk-brand.demo-focus { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, var(--dsw-alias-border-l2)); }
+  .jk-badge { position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border: 2px solid var(--dsw-alias-bg-layer-1); border-radius: 999px; background: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-label-primary-foreground); font-size: 10px; line-height: 1; font-weight: 700; font-style: normal; pointer-events: none; }
+  .jk-tooltip { position: absolute; top: calc(100% + 11px); right: -1px; z-index: 20; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; width: max-content; max-width: 230px; padding: 9px 11px 10px; border-radius: 10px; background: #202b39; color: #f5f8fc; box-shadow: 0 12px 26px rgba(18,31,50,.24), 0 0 0 1px rgba(255,255,255,.06); text-align: left; white-space: nowrap; pointer-events: none; }
+  .jk-tooltip::before { content: ''; position: absolute; top: -4px; right: 12px; width: 8px; height: 8px; border-radius: 2px; background: #202b39; transform: rotate(45deg); }
+  .jk-tooltip .tt-title { font-size: 11.5px; line-height: 1.25; font-weight: 600; letter-spacing: .005em; }
+  .jk-tooltip .tt-status { display: inline-flex; align-items: center; gap: 6px; color: #b7c5d7; font-size: 10px; line-height: 1.25; font-weight: 500; }
+  .jk-tooltip .tt-status i { width: 5px; height: 5px; flex: none; border-radius: 50%; background: #ff8476; box-shadow: 0 0 0 2px rgba(255,132,118,.16); }
+  .new-callout { position: absolute; display: flex; align-items: center; gap: 5px; font-size: 10.5px; line-height: 1; color: #526a85; font-weight: 600; white-space: nowrap; }
+  .new-callout .num { display: inline-flex; width: 15px; height: 15px; align-items: center; justify-content: center; border-radius: 50%; background: #e8f1ff; color: #2464b5; font-size: 9px; font-weight: 750; }
+  .new-callout .line { position: absolute; bottom: 100%; left: 7px; width: 1px; height: 16px; background: linear-gradient(#b8cdea, rgba(184,205,234,0)); }
+  .new-callout.one { left: 43px; top: 91px; }
+  .new-callout.two { left: 205px; top: 91px; }
+  .new-callout.two .line { left: 7px; }
+  .width-pill { position: absolute; right: 30px; top: 30px; display: flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: 10px; background: #f1f7ff; border: 1px solid #d6e6fb; color: #3e5874; font-size: 10.5px; line-height: 1.25; font-weight: 600; white-space: nowrap; }
+  .width-pill b { color: #1e5ca6; font-weight: 750; }
+  .width-pill s { color: #8a9bb0; text-decoration-color: #c06d63; text-decoration-thickness: 1.5px; font-weight: 600; }
+  .width-pill .arrow { color: #7b93ad; }
+
+  /* ============ states ============ */
+  .section-head { display: flex; align-items: baseline; gap: 13px; margin: 27px 4px 13px; }
+  .section-head h2 { margin: 0; font-size: 16px; line-height: 1.2; letter-spacing: -.01em; font-weight: 650; color: #203149; }
+  .section-head span { font-size: 10px; letter-spacing: .12em; font-weight: 700; color: #8493a5; }
+  .section-head .rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(45,68,100,.12), rgba(45,68,100,0)); margin-left: 8px; }
+  .states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .state { height: 326px; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
+  .state-head { display: flex; align-items: center; gap: 8px; padding: 18px 21px 0; }
+  .state-head .idx { display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px; border-radius: 7px; background: #eef4fc; color: #366499; font-size: 10px; font-weight: 750; }
+  .state-head h3 { margin: 0; font-size: 12.5px; font-weight: 650; letter-spacing: -.005em; color: #26384f; }
+  .state-head .sub { margin-left: auto; font-size: 10px; color: #91a0b1; }
+  .state-stage { position: relative; flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 30px 20px 0; margin: 14px 17px 0; border-radius: 14px; background: linear-gradient(180deg, #f8fafd 0%, #f3f6fa 100%); border: 1px solid rgba(32,53,84,.055); overflow: hidden; }
+  .state-stage .toolbar { display: flex; align-items: center; gap: 10px; }
+  .state-stage .toolbar .tb-icon { width: 29px; height: 29px; }
+  .state-stage .toolbar .tb-dots { width: 29px; height: 29px; }
+  .state-stage .toolbar .tb-dsh { width: 31px; height: 31px; border-radius: 9px; background: #e9eef5; }
+  .state-copy { padding: 12px 21px 16px; font-size: 11px; line-height: 1.58; color: #6c7d91; }
+  .state-copy strong { color: #3f536b; font-weight: 650; }
+
+  /* project menu in state 3 */
+  .menu-demo { position: absolute; top: 78px; left: 38px; right: 38px; padding: 6px; border: 1px solid rgba(24,38,62,.11); border-radius: 15px; background: #ffffff; box-shadow: 0 18px 36px rgba(31,53,96,.17), 0 4px 10px rgba(31,53,96,.07); font-size: 11px; text-align: left; }
+  .menu-top { display: flex; justify-content: space-between; align-items: center; padding: 7px 9px 6px; }
+  .menu-top b { font-size: 10px; letter-spacing: .045em; color: #62748a; font-weight: 700; }
+  .menu-top span { font-size: 9.5px; color: #93a0af; }
+  .menu-row { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 9px; }
+  .menu-row.sel { background: #f2f7ff; }
+  .menu-row .dot { width: 7px; height: 7px; border-radius: 50%; background: #c7d2df; margin: 0 4px; flex: none; }
+  .menu-row.sel .dot { background: #4176e6; }
+  .menu-row .nm { flex: 1; min-width: 0; font-weight: 600; color: #26384e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu-row .meta { color: #8b99a9; font-size: 9.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+  .menu-row .check { width: 13px; height: 13px; color: #4176e6; flex: none; }
+  .menu-sep { height: 1px; background: #eef1f5; margin: 4px 8px; }
+  .menu-unlink { display: flex; align-items: center; gap: 7px; padding: 7px 8px 5px; color: #9a4a43; font-size: 10px; font-weight: 600; }
+
+  /* bottom notes */
+  .footrow { display: flex; align-items: center; gap: 22px; margin-top: 17px; padding: 13px 20px; border-radius: 15px; background: rgba(255,255,255,.70); border: 1px solid rgba(31,53,96,.08); box-shadow: 0 6px 18px rgba(31,53,96,.045); }
+  .foot-label { font-size: 10px; line-height: 1; letter-spacing: .08em; font-weight: 700; color: #7c8da2; white-space: nowrap; }
+  .foot-unbound { display: inline-flex; align-items: center; gap: 7px; flex: none; }
+  .foot-divider { width: 1px; height: 30px; background: rgba(35,53,80,.1); }
+  .foot-why { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 10.5px; line-height: 1.55; color: #65788e; }
+  .foot-why b { color: #364f6a; font-weight: 650; }
+  .foot-why em { font-style: normal; color: #b25b50; font-weight: 650; }
+  .foot-why .sep { color: #a3b2c4; }
+  .foot-why .pill { display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border-radius: 6px; background: #e9f2ff; color: #2c64a4; font-size: 10px; font-weight: 650; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="tophead">
+    <div>
+      <div class="eyebrow"><img src="../../assets/mark-small.svg" alt="">JENKINS · HEADER ENTRY · REVISED PROPOSAL</div>
+      <h1>把 LAP 变成按钮，把长度收回来。</h1>
+      <p class="lead">不再用一条长胶囊塞下所有内容：项目名退成轻量下拉，唯一的 LAP 品牌图标成为打开 Jenkins 面板的按钮。<br>无文字、无重复 Logo、也不复用 DSH 的通用面板图标；宽度约从 268 px 收到 195 px。</p>
+    </div>
+    <div class="verdict"><i></i>RECOMMENDED · 品牌按钮 + 轻量项目切换</div>
+  </div>
+
+  <section class="card stage">
+    <div class="stage-row before">
+      <div class="stage-label">
+        <span class="tag now">现在 · v0.9 分体胶囊</span>
+        <div class="stage-title">一条太长、信息重复</div>
+        <div class="stage-copy">左侧已有 LAP 和项目名，右侧又放脉冲图标、文字「构建」和计数。一个入口里叠了太多元素，整体偏长。</div>
+      </div>
+      <div class="stage-samples">
+        <div class="topbar-demo">
+          <span class="tb-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+          <span class="old-split">
+            <span class="old-left"><img src="../../assets/mark-small.svg" alt=""><span>AI漫剧工作流-Canvas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            <span class="old-right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg><span>构建</span><i class="old-count">1</i></span>
+          </span>
+          <span class="tb-dots"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>
+          <span class="tb-dsh"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></span>
+        </div>
+        <div class="old-callout">实测<b>约 268 px</b>（含角标；空闲 246 px）</div>
+      </div>
+    </div>
+
+    <div class="stage-row after">
+      <div class="stage-label">
+        <span class="tag rec"><i></i>提案 · 更短的品牌入口</span>
+        <div class="stage-title">一轻一重，各司其职</div>
+        <div class="stage-copy"><b>项目名</b>不再带外框和重复 Logo，只负责打开菜单；<b>LAP</b> 单独成为一个 32 px 品牌按钮，点击直接打开面板，角标挂在它的右上角。</div>
+      </div>
+      <div class="stage-samples">
+        <div class="topbar-demo">
+          <span class="tb-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+          <span class="jk-group">
+            <span class="jk-picker"><span class="name">AI漫剧工作流-Canvas</span><span class="caret"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span>
+            <span class="jk-brand"><img src="../../assets/mark-small.svg" alt=""><i class="jk-badge">1</i></span>
+          </span>
+          <span class="tb-dots"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>
+          <span class="tb-dsh"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></span>
+        </div>
+        <div class="new-callout one"><span class="line"></span><span class="num">1</span>点项目名：打开项目菜单</div>
+        <div class="new-callout two"><span class="line"></span><span class="num">2</span>点 LAP：打开 Jenkins 面板</div>
+        <div class="width-pill"><s>约 268 px</s><span class="arrow">→</span><b>约 195 px</b><span>· 含角标，缩短约 27%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-head"><h2>交互状态</h2><span>STATES</span><div class="rule"></div></div>
+
+  <section class="states">
+    <article class="card state">
+      <div class="state-head"><span class="idx">01</span><h3>默认 · 有构建进行中</h3><span class="sub">DEFAULT</span></div>
+      <div class="state-stage">
+        <div class="toolbar">
+          <span class="jk-group">
+            <span class="jk-picker"><span class="name">AI漫剧工作流-Canvas</span><span class="caret"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span>
+            <span class="jk-brand"><img src="../../assets/mark-small.svg" alt=""><i class="jk-badge">1</i></span>
+          </span>
+          <span class="tb-dots"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>
+          <span class="tb-dsh"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></span>
+        </div>
+      </div>
+      <div class="state-copy"><strong>项目名保持轻量无框</strong>，视觉重心落在 LAP 品牌按钮上。运行中计数以角标挂在按钮右上角；空闲时角标隐藏，<strong>入口宽度不变</strong>。</div>
+    </article>
+
+    <article class="card state">
+      <div class="state-head"><span class="idx">02</span><h3>悬停 / 键盘聚焦 · LAP 按钮</h3><span class="sub">HOVER · FOCUS</span></div>
+      <div class="state-stage">
+        <div class="toolbar">
+          <span class="jk-group">
+            <span class="jk-picker"><span class="name">AI漫剧工作流-Canvas</span><span class="caret"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span>
+            <span class="jk-brand demo-focus"><img src="../../assets/mark-small.svg" alt=""><i class="jk-badge">1</i>
+              <span class="jk-tooltip"><span class="tt-title">打开 Jenkins 构建面板</span><span class="tt-status"><i></i>1 个构建正在进行</span></span>
+            </span>
+          </span>
+        </div>
+      </div>
+      <div class="state-copy"><strong>无文字，但不靠猜</strong>：按钮默认有轻边框与浅底，悬停出现蓝色底与自定义 tooltip；键盘聚焦同样显示提示与清晰的 focus ring。</div>
+    </article>
+
+    <article class="card state">
+      <div class="state-head"><span class="idx">03</span><h3>点击项目名 · 项目菜单</h3><span class="sub">PICKER OPEN</span></div>
+      <div class="state-stage">
+        <div class="toolbar" style="margin-top:-1px;">
+          <span class="jk-group">
+            <span class="jk-picker open"><span class="name">AI漫剧工作流-Canvas</span><span class="caret"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span>
+            <span class="jk-brand"><img src="../../assets/mark-small.svg" alt=""><i class="jk-badge">1</i></span>
+          </span>
+        </div>
+        <div class="menu-demo">
+          <div class="menu-top"><b>JENKINS 项目</b><span>此对话</span></div>
+          <div class="menu-row sel"><span class="dot"></span><span class="nm">AI漫剧工作流-Canvas</span><span class="meta">主站 · job/main</span><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.2 8.4 3 3 6.6-6.8"/></svg></div>
+          <div class="menu-row"><span class="dot"></span><span class="nm">Canvas 预览环境</span><span class="meta">预发 · job/preview</span></div>
+          <div class="menu-sep"></div>
+          <div class="menu-unlink"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m18.8 13.7 1.9 1.8a4 4 0 0 1-5.7 5.8l-2.2-1.8M5.2 10.3l-1.9-1.8a4 4 0 0 1 5.7-5.8l2.2 1.8M8.5 15.5l7-7"/></svg>解除当前项目绑定</div>
+        </div>
+      </div>
+      <div class="state-copy"><strong>只有项目名亮起</strong>，不再整条胶囊高亮；菜单仍归项目选择，LAP 按钮保持原样，仍可一键打开 Jenkins 面板。</div>
+    </article>
+  </section>
+
+  <div class="footrow">
+    <span class="foot-label">未绑定项目</span>
+    <span class="foot-unbound">
+      <span class="jk-picker unbound"><span class="name">选择项目</span><span class="caret"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span>
+      <span class="jk-brand"><img src="../../assets/mark-small.svg" alt=""></span>
+    </span>
+    <span class="foot-divider"></span>
+    <span class="foot-why"><b>为什么不选「纯脉冲图标」？</b><span>脉冲更像状态/监控符号，单独出现仍需猜；</span><span class="pill">LAP 是已确认的品牌资产</span><span>用它当按钮，一眼认出 Jenkins，也彻底避开 DSH 的通用面板图标。</span></span>
+  </div>
+</div>
+</body>
+</html>
