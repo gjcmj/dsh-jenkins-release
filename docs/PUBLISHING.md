@@ -1,6 +1,6 @@
 # 发布准备：名称、GitHub 与 awesome-dsh-plugin
 
-> 状态：GitHub 仓库与 npm 包已发布。`v0.11.1` 在 GitHub Release 与 npm 官方 registry 上线（未绑定顶栏只保留带 `!` 的红色虚线去色 LAP，不再展开「选择项目」文字 CTA）；`v0.11.0` 补全英文 README、英文工具说明、中文/English 切换与 npm 安装；`v0.10.0` 为 B+C 综合顶栏、双语界面说明、虚构示例数据与 README 配图同步；`v0.9.1` 取消单项目静默绑定；`v0.9.0` 为分体项目胶囊；`v0.8.1` 为设置项展开修复；`v0.8.0` 为初始发布。awesome-dsh-plugin PR **#25532** 已提交。仓库创建于 `2026-12-22T09:56:54Z`；年龄门槛预计在 `2026-12-23T09:56:54Z` 后自动转绿。公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
+> 状态：GitHub 仓库与 npm 包已发布。`v0.11.2` 修复 npm 安装后客户端模块注册 id 仍为本地开发名 `@local/dsh-jenkins` 导致插件页同步报错的问题；`v0.11.1` 未绑定顶栏只保留带 `!` 的红色虚线去色 LAP；`v0.11.0` 补全英文 README、英文工具说明、中文/English 切换与 npm 安装；`v0.10.0` 为 B+C 综合顶栏、双语界面说明、虚构示例数据与 README 配图同步；`v0.9.1` 取消单项目静默绑定；`v0.9.0` 为分体项目胶囊；`v0.8.1` 为设置项展开修复；`v0.8.0` 为初始发布。awesome-dsh-plugin PR **#25532** 已提交。仓库创建于 `2026-12-22T09:56:54Z`；年龄门槛预计在 `2026-12-23T09:56:54Z` 后自动转绿。公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
 > 核验时间：2026-12-22（Asia/Shanghai）。
 
 ## 1. 名称决定
@@ -111,6 +111,7 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 - GitHub Release `v0.10.0` — 顶栏改为已确认的 **B+C 综合方案**：绑定态为 32 px 单一 LAP（角标在右上角），悬停只显示 tooltip，点击打开统一弹层（首行打开构建面板，下方切换项目/解除绑定）；未绑定为去色虚线 LAP + `!` + 临时「选择项目」CTA。同步 README 高保真图与全部虚构示例数据；补强中英文完整性与 DSH locale 跟随测试。附 `dsh-jenkins-release-0.10.0.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
 - GitHub Release `v0.11.0` — 补全英文分发：新增完整英文 `README.en.md`，中英文 README 顶部互切，删除中文 README 末尾“开发”段；四个模型工具说明改为英文（与 DSH 原生工具一致），非中文界面不再泄漏中文原始错误明细。npm 官方 registry 首次发布 `dsh-jenkins-release@0.11.0`，DSH 默认大陆镜像随后同步。
 - GitHub Release `v0.11.1` — 未绑定项目时顶栏只保留带 `!` 角标的红色虚线去色 LAP，移除旁边的「选择项目」文字 CTA；`aria-label` 与 tooltip 在未绑定时改为「选择项目 / Choose project」，点击图标仍打开统一项目选择弹层。测试 60/60 通过；npm 发布 `dsh-jenkins-release@0.11.1`。
+- GitHub Release `v0.11.2` — **修复 npm/GitHub 安装后插件页客户端加载失败**：公开副本 `client.js` 的 `__ModuleLoader__.load` 注册 id 改为与 npm 包名一致的 `dsh-jenkins-release`（此前误留本地开发副本的 `@local/dsh-jenkins`），侧栏 tab id 同步改为 `dsh-jenkins-release/builds`；新增回归测试要求客户端注册 id、tab id 必须与 `package.json` 的 `name` 一致。测试 60/60 通过；发布 `dsh-jenkins-release@0.11.2`。
 
 ## 6. 需要所有者确认
 

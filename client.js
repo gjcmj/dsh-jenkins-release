@@ -6,7 +6,7 @@
  * package is imported as a runtime dependency.
  */
 window.__ModuleLoader__.load({
-  id: '@local/dsh-jenkins',
+  id: 'dsh-jenkins-release',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
@@ -1758,7 +1758,7 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'dsh-jenkins-settings' }, header, content);
     }
 
-    const JENKINS_TAB_ID = '@local/dsh-jenkins/builds';
+    const JENKINS_TAB_ID = 'dsh-jenkins-release/builds';
     const JENKINS_TAB_KIND = 'dshJenkinsBuilds';
     const JENKINS_CHAT_KIND = 'dsh-jenkins-card';
     const JENKINS_CHAT_TOOLS = new Set(['jenkins_build', 'jenkins_release']);

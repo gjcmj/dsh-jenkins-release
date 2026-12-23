@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
+const packageName = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).name;
 
 function objectLiteralAfter(marker) {
   const start = source.indexOf(marker);
@@ -109,6 +110,11 @@ test('Jenkins sidebar, header entry, and live chat cards are wired through publi
   assert.match(source, /event\.type === 'tool\/result'/);
   assert.match(source, /\.dsh-jk-chat-card/);
   assert.match(source, /window\.__ModuleLoader__/);
+  assert.ok(
+    source.includes(`window.__ModuleLoader__.load({\n  id: '${packageName}',`),
+    'client module id must equal the package name expected by DSH __ModuleLoader__',
+  );
+  assert.ok(source.includes(`const JENKINS_TAB_ID = '${packageName}/builds';`), 'sidebar tab id must use the package name');
   assert.doesNotMatch(source, /name: 'conversation\.chat\.turnTail'/);
   assert.doesNotMatch(source, /name: 'tool\.call\.toolview'/);
   assert.match(source, /ctx\.sidebarRight\.openTab\(JENKINS_TAB_KIND/);
