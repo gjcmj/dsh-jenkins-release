@@ -1,6 +1,6 @@
 # 发布准备：名称、GitHub 与 awesome-dsh-plugin
 
-> 状态：GitHub 仓库已发布，Release `v0.8.0` 已上线，awesome-dsh-plugin PR **#25532** 已提交。仓库创建于 `2026-12-22T09:56:54Z`；年龄门槛预计在 `2026-12-23T09:56:54Z` 后自动转绿。公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
+> 状态：GitHub 仓库已发布，Release `v0.8.1` 已上线（设置项展开修复；`v0.8.0` 为初始发布），awesome-dsh-plugin PR **#25532** 已提交。仓库创建于 `2026-12-22T09:56:54Z`；年龄门槛预计在 `2026-12-23T09:56:54Z` 后自动转绿。公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
 > 核验时间：2026-12-22（Asia/Shanghai）。
 
 ## 1. 名称决定
@@ -89,7 +89,7 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 4. ~~fork `awesome-dsh-plugin/awesome-dsh-plugin`，在 `data/plugins/` 新增上述 YAML；提 PR~~（已完成：`gjcmj:add-plugin-gjcmj-dsh-jenkins-release` → PR [#25532](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/25532)，提交 `18e70a5`，仅新增一个文件 8 行）。PR 的 `PR check` 在创建后处于 queued；仓库年龄门槛需等满 24 小时，指南说明该检查会自动重跑，无需空提交。
 5. 后续：PR 自动检查通过并人工核对后，README/站点自动生成；无需手改生成 README，也不需要再次投稿。
 6. npm：所有者已确认不发布 npm；不执行 npm publish。
-7. ~~给 GitHub Release 附版本无关预构建 `.tgz`，YAML `tarball` 指向 `releases/latest/download/...tgz`~~（已完成：Release `v0.8.0` 已附两个 tarball 与 `SHA256SUMS.txt`）。
+7. ~~给 GitHub Release 附版本无关预构建 `.tgz`，YAML `tarball` 指向 `releases/latest/download/...tgz`~~（已完成：Release `v0.8.0` 与 `v0.8.1` 均附两个 tarball 与 `SHA256SUMS.txt`；`latest` 解析到 `v0.8.1`）。
 
 ## 5. 发布资产清单
 
@@ -104,7 +104,8 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 - `docs/market/gjcmj__dsh-jenkins-release.yml` — 市场条目草稿，含 `icon` 与 `tarball`。
 - `.gitignore` — 忽略 node_modules、tgz 与 .DS_Store。
 - `dsh-jenkins-release/` — 已推送 GitHub 的公开副本（含以上全部文件与公开元数据）。
-- GitHub Release `v0.8.0` — 已附 `dsh-jenkins-release-0.8.0.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
+- GitHub Release `v0.8.0` — 初始发布，附 `dsh-jenkins-release-0.8.0.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
+- GitHub Release `v0.8.1` — 修复设置中连接/项目仅因 legacy id 相同而联动展开；附 `dsh-jenkins-release-0.8.1.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
 
 ## 6. 需要所有者确认
 
