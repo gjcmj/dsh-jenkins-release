@@ -1,3 +1,5 @@
+**中文** | [English](README.en.md)
+
 # Jenkins 自动化
 
 **DeepSeek Harness 插件** · 在对话里触发 Jenkins，在右侧看见每一次构建，直到发布完成。
@@ -50,13 +52,21 @@
 
 ## 安装
 
-在 DeepSeek Harness 中从 GitHub 安装：
+### 从 npm 安装
+
+包名为 `dsh-jenkins-release`。DSH 使用当前 npm 配置的 registry；中国大陆环境通常使用同步自 npm 官方的大陆镜像（当前本机配置为腾讯云 npm 镜像）。若刚发布尚未同步，可稍后重试或先用下面的 GitHub 方式安装：
+
+```sh
+dsh plugin add dsh-jenkins-release
+```
+
+### 从 GitHub 安装
 
 ```sh
 dsh plugin add github:gjcmj/dsh-jenkins-release
 ```
 
-也可以在 **插件** 页面选择 **Add plugin**，填入 `github:gjcmj/dsh-jenkins-release`。当前通过 GitHub 安装；发布到 npm 后可改用包名 `dsh-jenkins-release`。
+也可以在 **插件** 页面选择 **Add plugin**，填入 `github:gjcmj/dsh-jenkins-release`。
 
 需要 DeepSeek Harness `^0.3.0-rc.4`（实测 `0.3.0-rc.4`）与 Node.js 22 或更新版本。
 
@@ -66,7 +76,7 @@ dsh plugin add github:gjcmj/dsh-jenkins-release
 - **跟随 DeepSeek Harness 当前语言**，插件内没有单独的 Jenkins 语言设置。DSH 的 `设置 → 通用 → 语言` 切换后即时生效。
 - 未手动选择语言时，DSH 按系统 / 浏览器语言匹配；匹配不到时回退英文。插件只注册了 `zh` 与 `en`，其他 DSH 语言会按宿主的回退链显示英文。
 
-说明：面向模型的工具说明与本文档目前以中文为主，不属于客户端界面语言切换的范围。
+说明：面向模型的工具说明已使用英文（与 DSH 原生工具的定义方式一致），不随客户端语言切换；英文界面下，宿主返回的原始中文错误明细会回退为英文通用提示。完整英文文档见 [README.en.md](README.en.md)。
 
 ## 快速开始
 
@@ -104,22 +114,6 @@ API Token 只保存在 DSH 本机凭据库中，不写入插件配置、对话�
 - 控制台日志可能含敏感信息，只在需要诊断时读取；超大日志受长度与扫描上限保护。
 
 更完整的字段、超时与安全说明见 [docs/GUIDE.md](docs/GUIDE.md)；连接与部署流程问题请先检查 Jenkins 侧权限和日志。
-
-## 开发
-
-```sh
-npm test       # 使用本机 mock Jenkins，不依赖真实 Jenkins 或网络
-npm run check  # 入口与客户端语法检查
-```
-
-- `index.js` — DSH Host 入口、Config 与工具注册
-- `lib/jenkins-client.js` — Jenkins REST 客户端（认证、Crumb、轮询、日志）
-- `lib/runtime.js` — 配置、凭据与工具/设置页共用的业务操作
-- `lib/activity-store.js` — 构建活动记录、来源分类、去重与分页
-- `lib/tools.js` · `lib/http-api.js` — 工具定义与设置 API
-- `client.js` — 设置页、右侧栏面板、顶栏入口与实时对话卡片
-- `docs/design/` — 界面高保真预览与生成脚本
-- `assets/` — 珊瑚版 LAP 品牌素材（`icon.svg` 为透明插件图标）
 
 ---
 

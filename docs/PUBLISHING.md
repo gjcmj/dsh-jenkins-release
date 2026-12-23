@@ -1,6 +1,6 @@
 # 发布准备：名称、GitHub 与 awesome-dsh-plugin
 
-> 状态：GitHub 仓库已发布，Release `v0.10.0` 已上线（B+C 综合顶栏、双语说明、虚构示例数据与 README 配图同步；`v0.9.1` 取消单项目静默绑定；`v0.9.0` 为分体项目胶囊；`v0.8.1` 为设置项展开修复；`v0.8.0` 为初始发布），awesome-dsh-plugin PR **#25532** 已提交。仓库创建于 `2026-12-22T09:56:54Z`；年龄门槛预计在 `2026-12-23T09:56:54Z` 后自动转绿。公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
+> 状态：GitHub 仓库与 npm 包已发布。`v0.11.0` 在 GitHub Release 与 npm 官方 registry 上线（英文 README、英文工具说明、中文/English 切换、npm 安装）；`v0.10.0` 为 B+C 综合顶栏、双语界面说明、虚构示例数据与 README 配图同步；`v0.9.1` 取消单项目静默绑定；`v0.9.0` 为分体项目胶囊；`v0.8.1` 为设置项展开修复；`v0.8.0` 为初始发布。awesome-dsh-plugin PR **#25532** 已提交。仓库创建于 `2026-12-22T09:56:54Z`；年龄门槛预计在 `2026-12-23T09:56:54Z` 后自动转绿。公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
 > 核验时间：2026-12-22（Asia/Shanghai）。
 
 ## 1. 名称决定
@@ -28,7 +28,7 @@
 
 拟用名称：
 
-- npm `dsh-jenkins-release`：`registry.npmjs.org` 返回 **404**（未被占用）。
+- npm `dsh-jenkins-release`：发布前 `registry.npmjs.org` 与大陆镜像均返回 **404**（未被占用）；2026-12-23 已由 npm 账号 `kylinj` 发布 `0.11.0` 到官方 registry，DSH 默认腾讯云镜像 / npmmirror 将随后同步。
 - GitHub `gjcmj/dsh-jenkins-release`：当前登录账号 `gjcmj` 下返回 **404**（未被占用）。
 - GitHub 搜索 `dsh-jenkins in:name`：没有出现 `dsh-jenkins-release`。
 - 备用可用名称（当时同样未占用）：`dsh-jenkins-automation`、`dsh-jenkins-pipeline`、`dsh-jenkins-flow`。推荐仍用 `dsh-jenkins-release`，语义更具体。
@@ -62,7 +62,7 @@ GitHub 账号若改用其他 owner，只需把 `gjcmj` 换成实际账号；名�
 | 非占位、真实可用代码 | 已有工具、设置 API、客户端侧栏与 56 个测试 |
 | `icon` 为 GitHub 托管的方形位图 | `assets/icon-180.png`（180×180，PNG）；YAML 指向 main 分支 raw 地址 |
 | 市场截图由仓库 `screenshots.json` 声明 | 已准备 6 张高保真预览，均在插件目录内，相对路径 |
-| npm `repository` 回指仓库（仅 npm 发布时） | npm 尚未登录/发布；发 npm 时再更新 `name`、`repository`、`private` |
+| npm `repository` 回指仓库（仅 npm 发布时） | 公开副本已是 `dsh-jenkins-release`、无 `private`、含 `repository`；npm 已发布 `0.11.0` |
 | 一个 PR 最多 3 条，只改自己的条目 | 本次只新增一条 |
 
 ### 待提交的条目内容
@@ -88,7 +88,7 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
    - `https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/docs/design/01-jenkins-history.png`
 4. ~~fork `awesome-dsh-plugin/awesome-dsh-plugin`，在 `data/plugins/` 新增上述 YAML；提 PR~~（已完成：`gjcmj:add-plugin-gjcmj-dsh-jenkins-release` → PR [#25532](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/25532)，提交 `18e70a5`，仅新增一个文件 8 行）。PR 的 `PR check` 在创建后处于 queued；仓库年龄门槛需等满 24 小时，指南说明该检查会自动重跑，无需空提交。
 5. 后续：PR 自动检查通过并人工核对后，README/站点自动生成；无需手改生成 README，也不需要再次投稿。
-6. npm：所有者已确认不发布 npm；不执行 npm publish。
+6. ~~发布 npm~~（已完成：所有者登录后由账号 `kylinj` 发布 `dsh-jenkins-release@0.11.0` 到 npm 官方 registry；DSH 本机默认 registry 是腾讯云只读镜像，正在/随后同步。npm 发布不能直接发到只读镜像，必须先发官方再等镜像同步）。
 7. ~~给 GitHub Release 附版本无关预构建 `.tgz`，YAML `tarball` 指向 `releases/latest/download/...tgz`~~（已完成：Release `v0.8.0`、`v0.8.1`、`v0.9.0`、`v0.9.1` 与 `v0.10.0` 均附两个 tarball 与 `SHA256SUMS.txt`；`latest` 解析到 `v0.10.0`）。
 
 ## 5. 发布资产清单
@@ -109,11 +109,12 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 - GitHub Release `v0.9.0` — 顶栏入口改为分体项目胶囊：左侧选项目，右侧用脉冲图标 +「构建」打开 Jenkins 面板，活跃计数迁移到右侧，悬停/键盘聚焦显示自定义 tooltip；同步更新 README 高保真预览。附 `dsh-jenkins-release-0.9.0.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
 - GitHub Release `v0.9.1` — **取消单项目静默兜底**：每个新对话默认未绑定，即使全局只有一个 Jenkins 项目也必须由用户显式选择后才会显示项目并调用工具；无会话 ID 的内部直接运行时调用保留单一项目兼容。同时归档更短的顶栏入口提案图（仅设计，未改顶栏代码）。附 `dsh-jenkins-release-0.9.1.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
 - GitHub Release `v0.10.0` — 顶栏改为已确认的 **B+C 综合方案**：绑定态为 32 px 单一 LAP（角标在右上角），悬停只显示 tooltip，点击打开统一弹层（首行打开构建面板，下方切换项目/解除绑定）；未绑定为去色虚线 LAP + `!` + 临时「选择项目」CTA。同步 README 高保真图与全部虚构示例数据；补强中英文完整性与 DSH locale 跟随测试。附 `dsh-jenkins-release-0.10.0.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
+- GitHub Release `v0.11.0` — 补全英文分发：新增完整英文 `README.en.md`，中英文 README 顶部互切，删除中文 README 末尾“开发”段；四个模型工具说明改为英文（与 DSH 原生工具一致），非中文界面不再泄漏中文原始错误明细。npm 官方 registry 首次发布 `dsh-jenkins-release@0.11.0`，DSH 默认大陆镜像随后同步。
 
 ## 6. 需要所有者确认
 
 - **LICENSE**：所有者已确认采用 MIT；`LICENSE` 与 `package.json` 的 `license` 已添加，版权署名 `2026 gjcmj`。
-- **npm 发布**：所有者已确认**不发布 npm**。公开副本仍保留有效的 `name` / `repository` 元数据以便未来选择；不执行 npm publish。原 `dsh-jenkins/` 的 `@local/dsh-jenkins` 标识保持不变，以免影响正在运行的本地 DSH 安装。
+- **npm 发布**：所有者已确认要求发布 npm；`dsh-jenkins-release@0.11.0` 已由 `kylinj` 发布到官方 registry。公开副本保留 `name`、`repository`、`license` 与预构建包；原 `dsh-jenkins/` 的 `@local/dsh-jenkins` 标识保持不变，以免影响正在运行的本地 DSH 安装。
 - **平台合规**：本插件为非官方社区插件，不隶属 Jenkins 项目；README 已注明。正式商用/注册前仍建议做商标近似检索；本次命名可用性核查不是法律意见。
 
 ## 7. 公开副本迁移与验证

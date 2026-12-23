@@ -1079,11 +1079,15 @@ window.__ModuleLoader__.load({
 
     function friendlyError(error, t) {
       const message = error && typeof error.message === 'string' ? error.message : '';
+      const nonChineseUi = t('cancel') !== '取消';
+      const cjkHostMessage = nonChineseUi && /[\u4e00-\u9fff]/u.test(message);
       if (message === 'NETWORK') return t('errNetwork');
-      if (error && error.code === 'JENKINS_INVALID_ARGUMENT') return message || t('errInvalidArgument');
+      if (error && error.code === 'JENKINS_INVALID_ARGUMENT') {
+        return message === '' || cjkHostMessage ? t('errInvalidArgument') : message;
+      }
       const copyKey = error && typeof error.code === 'string' ? ERROR_COPY_KEYS[error.code] : undefined;
       if (copyKey !== undefined) return t(copyKey);
-      return message || t('errUnknown');
+      return message === '' || cjkHostMessage ? t('errUnknown') : message;
     }
 
     async function apiRequest(path, init = {}) {
