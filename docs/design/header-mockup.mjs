@@ -12,6 +12,7 @@ const ICONS = {
   chevronDown: '<path d="m6 9 6 6 6-6"/>',
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
   panel: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/>',
+  activity: '<path d="M22 12h-4l-3 8L9 4l-3 8H2"/>',
   check: '<path d="m20 6-11 11-5-5"/>',
   unlink: '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 0 1 4.3 7.5"/><path d="M8 12h8"/><path d="M3 3l18 18"/>',
   message: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 3V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>',
@@ -41,15 +42,14 @@ function compactEntry({ variant = 'short', open = false } = {}) {
     active: { label: 'Canvas 管理端', count: 2, unbound: false },
     unbound: { label: '选择项目', count: 0, unbound: true },
   }[variant === 'confirm' ? 'short' : variant];
-  return `<div class="jk-control-wrap">
-    <div class="jk-control">
-      <button type="button" class="jk-trigger${state.unbound ? ' is-unbound' : ''}${open ? ' is-open' : ''}" title="${state.unbound ? '选择 Jenkins 项目' : `Jenkins · ${state.label}`}" aria-label="${state.unbound ? '选择 Jenkins 项目' : `Jenkins · ${state.label}`}" aria-haspopup="menu" aria-expanded="${open}">
+  return `<div class="jk-control-wrap${open ? ' is-menu-open' : ''}">
+    <div class="jk-split${state.unbound ? ' is-unbound' : ''}">
+      <button type="button" class="jk-trigger${open ? ' is-open' : ''}" title="${state.unbound ? '选择 Jenkins 项目' : `Jenkins · ${state.label}`}" aria-label="${state.unbound ? '选择 Jenkins 项目' : `Jenkins · ${state.label}`}" aria-haspopup="menu" aria-expanded="${open}">
         <span class="jk-mark">${jmark(18)}</span>
         <span class="jk-label">${state.label}</span>
-        ${state.count > 0 ? `<span class="jk-count">${state.count}</span>` : ''}
         <span class="jk-caret">${icon('chevronDown', 12)}</span>
       </button>
-      <button type="button" class="jk-panel-button" title="打开 Jenkins 构建面板" aria-label="打开 Jenkins 构建面板">${icon('panel', 15)}</button>
+      <button type="button" class="jk-build-button" aria-label="打开 Jenkins 构建面板">${icon('activity', 15)}<span class="jk-build-label">构建</span>${state.count > 0 ? `<i class="jk-count">${state.count}</i>` : ''}</button>
     </div>
     ${open ? projectMenu(variant) : ''}
   </div>`;
@@ -159,21 +159,24 @@ button { font: inherit; }
 .app-conversation-title { font-size: 13px; font-weight: 600; letter-spacing: -0.005em; color: var(--dsw-alias-label-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-topbar-right { display: flex; align-items: center; gap: 8px; flex: none; position: relative; }
 
-/* ---------- compact Jenkins project entry ---------- */
+/* ---------- split Jenkins project capsule ---------- */
 .jk-control-wrap { position: relative; display: inline-flex; flex: none; }
-.jk-control { display: inline-flex; align-items: center; gap: 4px; height: 30px; }
-.jk-trigger { display: inline-flex; align-items: center; gap: 6px; height: 30px; max-width: 196px; padding: 0 7px 0 7px; flex: none; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, var(--dsw-alias-border-l2)); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); box-shadow: 0 1px 2px rgba(28, 42, 71, 0.04); font-size: 12px; line-height: 1; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.jk-trigger:hover { background: var(--dsw-alias-interactive-bg-hover); border-color: color-mix(in srgb, var(--dsw-alias-label-primary) 18%, var(--dsw-alias-border-l2)); }
-.jk-trigger.is-open { border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 48%, var(--dsw-alias-border-l2)); background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 6%, var(--dsw-alias-bg-layer-1)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent); color: var(--dsw-alias-label-primary); }
-.jk-trigger.is-unbound { border-color: var(--dsw-alias-border-l3); background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 80%, transparent); color: var(--dsw-alias-label-secondary); font-weight: 500; }
+.jk-split { display: inline-flex; align-items: stretch; height: 30px; flex: none; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, var(--dsw-alias-border-l2)); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); }
+.jk-split.is-unbound { border-color: var(--dsw-alias-border-l3); background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 80%, transparent); }
+.jk-control-wrap.is-menu-open .jk-split { border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 42%, var(--dsw-alias-border-l2)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent); }
+.jk-trigger { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 188px; flex: 0 1 auto; padding: 0 6px 0 7px; border: 0; border-radius: 9px 0 0 9px; background: transparent; color: var(--dsw-alias-label-primary); font-size: 12.5px; line-height: 1; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.jk-trigger.is-open { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 68%, var(--dsw-alias-label-primary)); }
+.jk-split.is-unbound .jk-trigger { color: var(--dsw-alias-label-secondary); font-weight: 500; }
+.jk-split.is-unbound .jk-trigger.is-open { color: var(--dsw-alias-label-primary); }
 .jk-mark { display: inline-flex; flex: none; }
 .jmark { display: block; border-radius: 4px; }
 .jk-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
-.jk-count { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; flex: none; border-radius: 999px; background: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-label-primary-foreground); font-size: 10px; line-height: 1; font-weight: 700; }
+.jk-count { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; flex: none; border-radius: 999px; background: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-label-primary-foreground); font-size: 10px; line-height: 1; font-weight: 700; font-style: normal; }
 .jk-caret { display: inline-flex; flex: none; color: var(--dsw-alias-label-tertiary); margin-left: 1px; }
 .jk-trigger.is-open .jk-caret { color: var(--dsw-alias-state-business-primary); }
-.jk-panel-button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; flex: none; padding: 0; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--dsw-alias-label-tertiary); cursor: pointer; }
-.jk-panel-button:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.jk-build-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: auto; flex: none; padding: 0 9px; border: 0; border-left: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 11%, transparent); border-radius: 0 9px 9px 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.jk-build-button .icon { width: 15px; height: 15px; flex: none; }
+.jk-build-label { display: inline-block; line-height: 1; }
 
 /* ---------- project picker popover ---------- */
 .jk-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; width: 372px; padding: 6px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 16px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 22px 60px rgba(26, 42, 74, 0.2), 0 5px 16px rgba(26, 42, 74, 0.1), 0 0 0 1px rgba(26, 42, 74, 0.03); }
@@ -296,20 +299,20 @@ function entryBoard() {
   return `<div class="app-window is-board">
     ${topbar('short', false)}
     <div class="board">
-      <div class="board-eyebrow">JENKINS HEADER ENTRY · COMPACT</div>
-      <h2>把项目切换做小，但让当前项目仍然明确</h2>
-      <p class="board-lead">Jenkins 的品牌已经由图标表达，入口只保留最重要的信息：当前项目。触发器有宽度上限，不再被长名称撑开。</p>
+      <div class="board-eyebrow">JENKINS HEADER ENTRY · SPLIT CAPSULE</div>
+      <h2>一个入口，两个明确动作</h2>
+      <p class="board-lead">左侧选项目，右侧看构建。共享外轮廓与品牌标识，中间一条细分隔线；动作有文字、有悬停提示，不再复用类似 DSH 侧栏开关的无标签图标。</p>
       <div class="state-grid">
-        <div class="state-card"><div class="state-sample">${compactEntry({ variant: 'short' })}</div><div class="state-meta"><div class="state-title"><span class="state-index">1</span>已选择项目</div><p class="state-desc">图标 + 项目名，不再复述“Jenkins ·”。紧凑、安静，但仍一眼知道当前项目。</p></div></div>
-        <div class="state-card"><div class="state-sample">${compactEntry({ variant: 'long' })}</div><div class="state-meta"><div class="state-title"><span class="state-index">2</span>长项目名</div><p class="state-desc">触发器上限 <strong>196 px</strong>，超出后尾部省略；在菜单和悬停提示中可看全名。</p></div></div>
-        <div class="state-card"><div class="state-sample">${compactEntry({ variant: 'active' })}</div><div class="state-meta"><div class="state-title"><span class="state-index">3</span>有进行中构建</div><p class="state-desc">保留数字角标，运行中的构建数量仍然清楚；角标不会把项目名挤到不可读。</p></div></div>
-        <div class="state-card"><div class="state-sample">${compactEntry({ variant: 'unbound' })}</div><div class="state-meta"><div class="state-title"><span class="state-index">4</span>未关联项目</div><p class="state-desc">不显示“Jenkins · 选择项目”，只用一个简短动作“选择项目”；点击后仍然打开同一个项目菜单。</p></div></div>
+        <div class="state-card"><div class="state-sample">${compactEntry({ variant: 'short' })}</div><div class="state-meta"><div class="state-title"><span class="state-index">1</span>已选择项目</div><p class="state-desc"><strong>左侧项目区</strong>：品牌图标 + 当前项目 + 下拉箭头，只负责打开项目菜单。</p></div></div>
+        <div class="state-card"><div class="state-sample">${compactEntry({ variant: 'long' })}</div><div class="state-meta"><div class="state-title"><span class="state-index">2</span>长项目名</div><p class="state-desc">项目区上限 <strong>188 px</strong>，超出后尾部省略；右侧「构建」始终完整保留，不被长名称挤掉。</p></div></div>
+        <div class="state-card"><div class="state-sample">${compactEntry({ variant: 'active' })}</div><div class="state-meta"><div class="state-title"><span class="state-index">3</span>有进行中构建</div><p class="state-desc">活跃构建数移到<strong>右侧「构建」旁</strong>，与面板动作自然对应；没有运行时计数自动消失。</p></div></div>
+        <div class="state-card"><div class="state-sample">${compactEntry({ variant: 'unbound' })}</div><div class="state-meta"><div class="state-title"><span class="state-index">4</span>未关联项目</div><p class="state-desc">左侧显示简短动作「选择项目」；右侧「构建」仍可进入面板，完成首次项目选择。</p></div></div>
       </div>
       <div class="board-notes">
-        <span class="board-note"><span class="dot"></span><strong>宽度固定上限</strong>，不随项目名增长</span>
-        <span class="board-note"><span class="dot"></span>面板入口独立成一个图标按钮</span>
-        <span class="board-note"><span class="dot"></span>完整名称在菜单中展示</span>
-        <span class="board-rule">入口触发器 ≤ 196 px · 面板按钮 30 px · 间距 4 px</span>
+        <span class="board-note"><span class="dot"></span><strong>左侧选项目</strong>，只开项目菜单</span>
+        <span class="board-note"><span class="dot"></span><strong>右侧看构建</strong>，脉冲图标 + 可见文字</span>
+        <span class="board-note"><span class="dot"></span>悬停 / 键盘聚焦出现自定义 tooltip</span>
+        <span class="board-rule">项目区 ≤ 188 px · 构建区含文字与计数 · DSH 原生侧栏按钮不改</span>
       </div>
     </div>
   </div>`;
@@ -325,8 +328,8 @@ function appPage({ variant, open = false, callouts = [] }) {
 
 const files = [
   {
-    file: '07-jenkins-header-compact.html', title: 'Jenkins 顶栏入口 · 紧凑方案', number: '07',
-    caption: '顶栏入口重设计 · 触发器宽度有上限，项目名省略时完整内容仍在菜单与提示中',
+    file: '07-jenkins-header-compact.html', title: 'Jenkins 顶栏入口 · 分体项目胶囊', number: '07',
+    caption: '顶栏入口 · 左侧选项目，右侧直接打开 Jenkins 构建面板；用文字与活动脉冲图标告别“撞脸”',
     body: entryBoard(),
   },
   {

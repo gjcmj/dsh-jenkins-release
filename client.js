@@ -204,6 +204,8 @@ window.__ModuleLoader__.load({
       uiTargetSelectAria: '选择当前对话的 Jenkins 项目',
       uiTargetUnbound: '选择项目',
       uiTargetOpenAria: '打开 Jenkins 构建面板',
+      uiTargetBuildsShort: '构建',
+      uiTargetBuildActiveStatus: '{count} 个构建正在进行',
       uiTargetHeaderUnbound: 'Jenkins · 选择项目',
       uiChooseTargetTitle: '选择 Jenkins 项目',
       uiChooseTargetBody: '当前对话尚未确定使用哪个 Jenkins 项目。选择后，构建、发布、日志和右侧栏都会使用该项目；以后只能在顶栏显式切换。',
@@ -463,6 +465,8 @@ window.__ModuleLoader__.load({
       uiTargetSelectAria: 'Choose the Jenkins project for this conversation',
       uiTargetUnbound: 'Choose project',
       uiTargetOpenAria: 'Open the Jenkins builds panel',
+      uiTargetBuildsShort: 'Builds',
+      uiTargetBuildActiveStatus: 'Active builds: {count}',
       uiTargetHeaderUnbound: 'Jenkins · Choose project',
       uiChooseTargetTitle: 'Choose a Jenkins project',
       uiChooseTargetBody: 'This conversation has no Jenkins project selected. Builds, releases, logs and the sidebar will use the selected project. You can later change it only explicitly from the header.',
@@ -654,22 +658,34 @@ window.__ModuleLoader__.load({
 }
 
 /* Jenkins build entry, right-sidebar activity, and tool-result card. */
-.dsh-jk-header-entry { position: relative; display: inline-flex; align-items: center; gap: 4px; flex: none; box-sizing: border-box; }
+.dsh-jk-header-entry { position: relative; display: inline-flex; align-items: center; flex: none; box-sizing: border-box; }
 .dsh-jk-header-entry * { box-sizing: border-box; }
-.dsh-jk-entry { display: inline-flex; align-items: center; gap: 6px; height: 30px; max-width: 196px; padding: 0 7px; flex: none; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, var(--dsw-alias-border-l2)); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); font: inherit; font-size: 12px; line-height: 1; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.dsh-jk-entry:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); border-color: color-mix(in srgb, var(--dsw-alias-label-primary) 18%, var(--dsw-alias-border-l2)); }
-.dsh-jk-entry.is-open { border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 48%, var(--dsw-alias-border-l2)); background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 6%, var(--dsw-alias-bg-layer-1)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent); }
-.dsh-jk-entry.is-unbound { border-color: var(--dsw-alias-border-l3); background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 80%, transparent); color: var(--dsw-alias-label-secondary); font-weight: 500; }
-.dsh-jk-entry.is-unbound.is-open { border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 48%, var(--dsw-alias-border-l2)); background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 6%, var(--dsw-alias-bg-layer-1)); color: var(--dsw-alias-label-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent); }
-.dsh-jk-entry:disabled { cursor: default; opacity: 0.65; }
-.dsh-jk-entry:focus-visible, .dsh-jk-entry-open:focus-visible, .dsh-jk-menu-item:focus-visible, .dsh-jk-unlink-button:focus-visible, .dsh-jk-unbind-btn:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
+.dsh-jk-split { display: inline-flex; align-items: stretch; height: 30px; flex: none; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, var(--dsw-alias-border-l2)); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); }
+.dsh-jk-split.is-unbound { border-color: var(--dsw-alias-border-l3); background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 80%, transparent); }
+.dsh-jk-header-entry.is-menu-open .dsh-jk-split { border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 42%, var(--dsw-alias-border-l2)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent); }
+.dsh-jk-entry { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 188px; flex: 0 1 auto; padding: 0 6px 0 7px; border: 0; border-radius: 9px 0 0 9px; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 12.5px; line-height: 1; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 120ms ease, color 120ms ease; }
+.dsh-jk-entry:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); }
+.dsh-jk-entry.is-open { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 68%, var(--dsw-alias-label-primary)); }
+.dsh-jk-split.is-unbound .dsh-jk-entry { color: var(--dsw-alias-label-secondary); font-weight: 500; }
+.dsh-jk-split.is-unbound .dsh-jk-entry.is-open { color: var(--dsw-alias-label-primary); }
+.dsh-jk-entry:disabled, .dsh-jk-build-button:disabled { cursor: default; opacity: 0.65; }
+.dsh-jk-entry:focus-visible, .dsh-jk-build-button:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; position: relative; z-index: 2; }
+.dsh-jk-menu-item:focus-visible, .dsh-jk-unlink-button:focus-visible, .dsh-jk-unbind-btn:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
 .dsh-jk-entry .dsh-jk-mark { width: 18px; height: 18px; display: block; flex: none; }
 .dsh-jk-tab-mark { width: 16px; height: 16px; }
 .dsh-jk-entry-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
 .dsh-jk-entry-caret { display: inline-flex; flex: none; margin-left: 1px; color: var(--dsw-alias-label-tertiary); }
 .dsh-jk-entry.is-open .dsh-jk-entry-caret { color: var(--dsw-alias-state-business-primary); }
-.dsh-jk-entry-open { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; flex: none; padding: 0; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--dsw-alias-label-tertiary); cursor: pointer; }
-.dsh-jk-entry-open:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.dsh-jk-build-button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: auto; flex: none; padding: 0 9px; border: 0; border-left: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 11%, transparent); border-radius: 0 9px 9px 0; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; line-height: 1; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 120ms ease, color 120ms ease; }
+.dsh-jk-build-button:hover:not(:disabled), .dsh-jk-build-button:focus-visible { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 82%, var(--dsw-alias-label-primary)); }
+.dsh-jk-build-pulse { width: 15px; height: 15px; flex: none; }
+.dsh-jk-build-label { display: inline-block; line-height: 1; }
+.dsh-jk-build-tooltip { position: absolute; top: calc(100% + 11px); right: 0; z-index: 1100; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; width: max-content; max-width: 220px; padding: 9px 11px 10px; border-radius: 10px; background: var(--dsw-alias-label-primary); color: var(--dsw-alias-bg-layer-1); box-shadow: 0 12px 26px color-mix(in srgb, var(--dsw-alias-label-primary) 24%, transparent), 0 0 0 1px color-mix(in srgb, var(--dsw-alias-bg-layer-1) 8%, transparent); text-align: left; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(-2px); transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease; }
+.dsh-jk-build-tooltip::before { content: ''; position: absolute; top: -4px; right: 27px; width: 8px; height: 8px; border-radius: 2px; background: var(--dsw-alias-label-primary); transform: rotate(45deg); }
+.dsh-jk-build-button:hover:not(:disabled) .dsh-jk-build-tooltip, .dsh-jk-build-button:focus-visible .dsh-jk-build-tooltip { opacity: 1; visibility: visible; transform: translateY(0); }
+.dsh-jk-build-tooltip-title { font-size: 11.5px; line-height: 1.25; font-weight: 600; letter-spacing: 0.005em; }
+.dsh-jk-build-tooltip-status { display: inline-flex; align-items: center; gap: 6px; color: inherit; font-size: 10px; line-height: 1.25; font-weight: 500; opacity: 0.72; }
+.dsh-jk-build-tooltip-status > i { width: 5px; height: 5px; flex: none; border-radius: 50%; background: var(--dsw-alias-state-error-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-error-primary) 18%, transparent); opacity: 1; }
 .dsh-jk-project-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 1000; width: 372px; max-width: calc(100vw - 24px); padding: 6px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 16px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); box-shadow: 0 18px 48px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent), 0 4px 12px color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent), 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 3%, transparent); font: inherit; font-size: 13px; line-height: 1.45; text-align: left; cursor: default; }
 .dsh-jk-menu-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 8px; }
 .dsh-jk-menu-title { color: var(--dsw-alias-label-secondary); font-size: 12.5px; font-weight: 600; line-height: 18px; letter-spacing: 0.005em; }
@@ -898,6 +914,7 @@ window.__ModuleLoader__.load({
 
 @media (prefers-reduced-motion: reduce) {
   .dsh-jk-spin { animation: none; }
+  .dsh-jk-build-tooltip, .dsh-jk-entry, .dsh-jk-build-button { transition: none; }
   .dsh-jk-build-progress::after, .dsh-jk-tool-progress::after { animation: none; transform: translateX(70%); }
   .dsh-jk-skeleton-row { animation: none; }
   .dsh-jk-build { transition: none; }
@@ -2195,6 +2212,7 @@ window.__ModuleLoader__.load({
       refresh: [['path', { d: 'M21 12a9 9 0 1 1-2.64-6.36' }], ['path', { d: 'M21 3v6h-6' }]],
       plus: [['path', { d: 'M12 5v14' }], ['path', { d: 'M5 12h14' }]],
       panel: [['rect', { x: 3, y: 4, width: 18, height: 16, rx: 3 }], ['path', { d: 'M15 4v16' }]],
+      activity: [['path', { d: 'M22 12h-4l-3 8L9 4l-3 8H2' }]],
       more: [['circle', { cx: 5, cy: 12, r: 1.25, fill: 'currentColor', stroke: 'none' }], ['circle', { cx: 12, cy: 12, r: 1.25, fill: 'currentColor', stroke: 'none' }], ['circle', { cx: 19, cy: 12, r: 1.25, fill: 'currentColor', stroke: 'none' }]],
       branch: [['path', { d: 'M6 3v12' }], ['circle', { cx: 18, cy: 6, r: 3 }], ['circle', { cx: 6, cy: 18, r: 3 }], ['path', { d: 'M18 9a9 9 0 0 1-9 9' }]],
       copy: [['rect', { x: 9, y: 9, width: 11, height: 11, rx: 2 }], ['path', { d: 'M5 15V5a2 2 0 0 1 2-2h10' }]],
@@ -2305,7 +2323,9 @@ window.__ModuleLoader__.load({
       const triggerRef = React.useRef(null);
       const menuRef = React.useRef(null);
       const confirmCancelRef = React.useRef(null);
-      const badge = active > 0 ? h('i', { className: 'dsh-jk-count' }, active > 99 ? '99+' : String(active)) : null;
+      const activeLabel = active > 99 ? '99+' : String(active);
+      const badge = active > 0 ? h('i', { className: 'dsh-jk-count', 'aria-hidden': true }, activeLabel) : null;
+      const buildTooltipId = 'dsh-jk-build-tooltip';
       const triggerLabel = target === null ? t('uiTargetUnbound') : target.name;
       const triggerAria = target === null ? t('uiTargetSelectAria') : t('uiTargetLabel', { name: target.name });
 
@@ -2405,19 +2425,27 @@ window.__ModuleLoader__.load({
 
       const trigger = h('button', {
         ref: triggerRef, type: 'button',
-        className: `dsh-jk-entry${target === null ? ' is-unbound' : ''}${menuOpen ? ' is-open' : ''}`,
+        className: `dsh-jk-entry${menuOpen ? ' is-open' : ''}`,
         title: triggerAria, 'aria-label': triggerAria, 'aria-haspopup': 'menu', 'aria-expanded': menuOpen,
         disabled: pending !== null, onClick: toggleMenu,
       },
       h(JenkinsMark, { size: 18 }),
       h('span', { className: 'dsh-jk-entry-label' }, triggerLabel),
-      badge,
       h('span', { className: 'dsh-jk-entry-caret' }, h(JkIcon, { name: 'chevronDown', size: 12 })));
 
       const panelButton = h('button', {
-        type: 'button', className: 'dsh-jk-entry-open', title: t('uiTargetOpenAria'),
-        'aria-label': t('uiTargetOpenAria'), disabled: pending !== null, onClick: openPanel,
-      }, h(JkIcon, { name: 'panel', size: 15 }));
+        type: 'button', className: 'dsh-jk-build-button',
+        'aria-label': t('uiTargetOpenAria'), 'aria-describedby': buildTooltipId,
+        disabled: pending !== null, onClick: openPanel,
+      },
+      h(JkIcon, { name: 'activity', size: 15, className: 'dsh-jk-build-pulse' }),
+      h('span', { className: 'dsh-jk-build-label' }, t('uiTargetBuildsShort')),
+      badge,
+      h('span', { id: buildTooltipId, role: 'tooltip', className: 'dsh-jk-build-tooltip' },
+        h('span', { className: 'dsh-jk-build-tooltip-title' }, t('uiTargetOpenAria')),
+        active > 0 ? h('span', { className: 'dsh-jk-build-tooltip-status' },
+          h('i', { 'aria-hidden': true }),
+          t('uiTargetBuildActiveStatus', { count: activeLabel })) : null));
 
       let menu = null;
       if (menuOpen) {
@@ -2476,7 +2504,11 @@ window.__ModuleLoader__.load({
         confirmation);
       }
 
-      return h('div', { ref: rootRef, className: 'dsh-jk-header-entry' }, trigger, panelButton, menu);
+      return h('div', {
+        ref: rootRef, className: `dsh-jk-header-entry${menuOpen ? ' is-menu-open' : ''}`,
+      },
+      h('div', { className: `dsh-jk-split${target === null ? ' is-unbound' : ''}` }, trigger, panelButton),
+      menu);
     }
 
     function BuildRow(props) {

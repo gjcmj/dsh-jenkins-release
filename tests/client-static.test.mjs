@@ -106,7 +106,7 @@ test('Jenkins sidebar, header entry, and live chat cards are wired through publi
   assert.match(source, /apiRequest\('\/session-target'/);
   assert.match(source, /className: 'dsh-jk-project-menu'/);
   assert.match(source, /dsh-jk-entry-label/);
-  assert.match(source, /dsh-jk-entry-open/);
+  assert.match(source, /dsh-jk-build-button/);
   assert.match(source, /dsh-jk-menu-item/);
   assert.match(source, /dsh-jk-unlink-button/);
   assert.match(source, /dsh-jk-unbind-confirm/);
@@ -158,4 +158,55 @@ test('settings expansion keys isolate connections from projects even when legacy
   assert.doesNotMatch(source, /toggleItem\(id\)/, 'settings toggle must receive the entity kind');
   assert.doesNotMatch(source, /setExpanded\(\(previous\) => new Set\(previous\)\.add\(id\)\)/);
   assert.doesNotMatch(source, /setExpanded\(\(previous\) => \{ const next = new Set\(previous\); next\.delete\(id\); return next; \}\)/);
+});
+
+test('header entry is one split capsule: picker on the left, explicit builds action and tooltip on the right', () => {
+  const headerStart = source.indexOf('function JenkinsHeaderEntry');
+  assert.ok(headerStart > 0, 'JenkinsHeaderEntry must exist');
+  const headerEnd = source.indexOf('    function BuildRow', headerStart);
+  assert.ok(headerEnd > headerStart, 'JenkinsHeaderEntry boundary must resolve');
+  const header = source.slice(headerStart, headerEnd);
+  const buildStart = header.indexOf('const panelButton = h(');
+  const menuStart = header.indexOf('let menu = null;');
+  assert.ok(buildStart > 0 && menuStart > buildStart, 'build button and menu boundaries must resolve');
+  const triggerAndBefore = header.slice(0, buildStart);
+  const buildButton = header.slice(buildStart, menuStart);
+
+  // One visual capsule contains the project selector and the direct sidebar action.
+  assert.match(source, /\.dsh-jk-split \{ display: inline-flex; align-items: stretch; height: 30px;/);
+  assert.match(source, /\.dsh-jk-header-entry\.is-menu-open \.dsh-jk-split \{/);
+  assert.match(header, /h\('div', \{ className: `dsh-jk-split\$\{target === null \? ' is-unbound' : ''\}` \}, trigger, panelButton\)/);
+  assert.doesNotMatch(source, /dsh-jk-entry-open/, 'the ambiguous standalone panel icon must stay removed');
+  assert.doesNotMatch(header, /name: 'panel'/, 'header must not reuse the generic DSH panel glyph');
+
+  // The count belongs to the builds action, not to the project picker.
+  const triggerStart = triggerAndBefore.indexOf('const trigger = h(');
+  assert.ok(triggerStart > 0);
+  assert.doesNotMatch(triggerAndBefore.slice(triggerStart), /\bbadge\b/, 'project trigger must not render the running badge');
+  assert.match(buildButton, /\bbadge\b/, 'builds button must render the running badge');
+  assert.match(header, /const activeLabel = active > 99 \? '99\+' : String\(active\);/);
+  assert.match(header, /const badge = active > 0 \? h\('i', \{ className: 'dsh-jk-count', 'aria-hidden': true \}, activeLabel\) : null;/);
+
+  // Visible label + distinct pulse glyph + accessible focus tooltip.
+  assert.match(header, /h\(JkIcon, \{ name: 'activity', size: 15, className: 'dsh-jk-build-pulse' \}\)/);
+  assert.match(buildButton, /h\('span', \{ className: 'dsh-jk-build-label' \}, t\('uiTargetBuildsShort'\)\)/);
+  assert.match(buildButton, /className: 'dsh-jk-build-button'/);
+  assert.match(buildButton, /'aria-label': t\('uiTargetOpenAria'\), 'aria-describedby': buildTooltipId/);
+  assert.doesNotMatch(buildButton, /\btitle:/, 'use the custom tooltip instead of a native title tooltip');
+  assert.match(buildButton, /h\('span', \{ id: buildTooltipId, role: 'tooltip', className: 'dsh-jk-build-tooltip' \}/);
+  assert.match(buildButton, /h\('span', \{ className: 'dsh-jk-build-tooltip-title' \}, t\('uiTargetOpenAria'\)\)/);
+  assert.match(buildButton, /h\('span', \{ className: 'dsh-jk-build-tooltip-status' \}/);
+  assert.match(buildButton, /t\('uiTargetBuildActiveStatus', \{ count: activeLabel \}\)/);
+
+  // Tooltip is hidden by default, revealed on pointer hover and keyboard focus.
+  assert.match(source, /\.dsh-jk-build-tooltip \{ position: absolute; top: calc\(100% \+ 11px\); right: 0;[^}]*opacity: 0; visibility: hidden; transform: translateY\(-2px\);/);
+  assert.match(source, /\.dsh-jk-build-button:hover:not\(:disabled\) \.dsh-jk-build-tooltip, \.dsh-jk-build-button:focus-visible \.dsh-jk-build-tooltip \{ opacity: 1; visibility: visible; transform: translateY\(0\); \}/);
+  assert.match(source, /\.dsh-jk-entry:focus-visible, \.dsh-jk-build-button:focus-visible \{ outline: 2px solid var\(--dsw-alias-state-business-primary\);/);
+
+  const zh = objectLiteralAfter('const zh = ');
+  const en = objectLiteralAfter('const en = ');
+  assert.equal(zh.uiTargetBuildsShort, '构建');
+  assert.equal(en.uiTargetBuildsShort, 'Builds');
+  assert.match(zh.uiTargetBuildActiveStatus, /\{count\}/);
+  assert.match(en.uiTargetBuildActiveStatus, /\{count\}/);
 });

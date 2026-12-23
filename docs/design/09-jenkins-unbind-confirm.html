@@ -28,21 +28,24 @@ button { font: inherit; }
 .app-conversation-title { font-size: 13px; font-weight: 600; letter-spacing: -0.005em; color: var(--dsw-alias-label-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-topbar-right { display: flex; align-items: center; gap: 8px; flex: none; position: relative; }
 
-/* ---------- compact Jenkins project entry ---------- */
+/* ---------- split Jenkins project capsule ---------- */
 .jk-control-wrap { position: relative; display: inline-flex; flex: none; }
-.jk-control { display: inline-flex; align-items: center; gap: 4px; height: 30px; }
-.jk-trigger { display: inline-flex; align-items: center; gap: 6px; height: 30px; max-width: 196px; padding: 0 7px 0 7px; flex: none; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, var(--dsw-alias-border-l2)); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); box-shadow: 0 1px 2px rgba(28, 42, 71, 0.04); font-size: 12px; line-height: 1; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.jk-trigger:hover { background: var(--dsw-alias-interactive-bg-hover); border-color: color-mix(in srgb, var(--dsw-alias-label-primary) 18%, var(--dsw-alias-border-l2)); }
-.jk-trigger.is-open { border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 48%, var(--dsw-alias-border-l2)); background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 6%, var(--dsw-alias-bg-layer-1)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent); color: var(--dsw-alias-label-primary); }
-.jk-trigger.is-unbound { border-color: var(--dsw-alias-border-l3); background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 80%, transparent); color: var(--dsw-alias-label-secondary); font-weight: 500; }
+.jk-split { display: inline-flex; align-items: stretch; height: 30px; flex: none; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, var(--dsw-alias-border-l2)); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); }
+.jk-split.is-unbound { border-color: var(--dsw-alias-border-l3); background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 80%, transparent); }
+.jk-control-wrap.is-menu-open .jk-split { border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 42%, var(--dsw-alias-border-l2)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent); }
+.jk-trigger { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 188px; flex: 0 1 auto; padding: 0 6px 0 7px; border: 0; border-radius: 9px 0 0 9px; background: transparent; color: var(--dsw-alias-label-primary); font-size: 12.5px; line-height: 1; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.jk-trigger.is-open { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 68%, var(--dsw-alias-label-primary)); }
+.jk-split.is-unbound .jk-trigger { color: var(--dsw-alias-label-secondary); font-weight: 500; }
+.jk-split.is-unbound .jk-trigger.is-open { color: var(--dsw-alias-label-primary); }
 .jk-mark { display: inline-flex; flex: none; }
 .jmark { display: block; border-radius: 4px; }
 .jk-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
-.jk-count { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; flex: none; border-radius: 999px; background: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-label-primary-foreground); font-size: 10px; line-height: 1; font-weight: 700; }
+.jk-count { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; flex: none; border-radius: 999px; background: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-label-primary-foreground); font-size: 10px; line-height: 1; font-weight: 700; font-style: normal; }
 .jk-caret { display: inline-flex; flex: none; color: var(--dsw-alias-label-tertiary); margin-left: 1px; }
 .jk-trigger.is-open .jk-caret { color: var(--dsw-alias-state-business-primary); }
-.jk-panel-button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; flex: none; padding: 0; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--dsw-alias-label-tertiary); cursor: pointer; }
-.jk-panel-button:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.jk-build-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: auto; flex: none; padding: 0 9px; border: 0; border-left: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 11%, transparent); border-radius: 0 9px 9px 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.jk-build-button .icon { width: 15px; height: 15px; flex: none; }
+.jk-build-label { display: inline-block; line-height: 1; }
 
 /* ---------- project picker popover ---------- */
 .jk-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; width: 372px; padding: 6px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 16px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 22px 60px rgba(26, 42, 74, 0.2), 0 5px 16px rgba(26, 42, 74, 0.1), 0 0 0 1px rgba(26, 42, 74, 0.03); }
@@ -151,15 +154,14 @@ button { font: inherit; }
       <span class="app-conversation-title">Jenkins 发布流水线</span>
     </div>
     <div class="app-topbar-right">
-      <div class="jk-control-wrap">
-    <div class="jk-control">
+      <div class="jk-control-wrap is-menu-open">
+    <div class="jk-split">
       <button type="button" class="jk-trigger is-open" title="Jenkins · Canvas 主站" aria-label="Jenkins · Canvas 主站" aria-haspopup="menu" aria-expanded="true">
         <span class="jk-mark"><img class="jmark" src="../../assets/mark-small.svg" width="18" height="18" alt=""></span>
         <span class="jk-label">Canvas 主站</span>
-        
         <span class="jk-caret"><svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
       </button>
-      <button type="button" class="jk-panel-button" title="打开 Jenkins 构建面板" aria-label="打开 Jenkins 构建面板"><svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button>
+      <button type="button" class="jk-build-button" aria-label="打开 Jenkins 构建面板"><svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg><span class="jk-build-label">构建</span></button>
     </div>
     <div class="jk-menu" role="menu" aria-label="选择 Jenkins 项目">
     <div class="jk-menu-head"><span class="jk-menu-title">Jenkins 项目</span><span class="jk-menu-context">当前对话</span></div>

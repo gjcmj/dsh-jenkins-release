@@ -19,6 +19,7 @@ const ICONS = {
   refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
   plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
   panel: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/>',
+  activity: '<path d="M22 12h-4l-3 8L9 4l-3 8H2"/>',
   split: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16"/>',
   maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
   more: '<circle cx="5" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.25" fill="currentColor" stroke="none"/>',
@@ -84,7 +85,10 @@ function chatHeader(badge = false) {
     <header class="chat-header">
       <div class="chat-title">${icon('message', 15)}<span>Jenkins 发布流水线</span></div>
       <div class="chat-tools">
-        <span class="entry-pill">${jmark(18)}<span>Jenkins</span>${badge ? '<i class="count">1</i>' : ''}</span>
+        <span class="entry-split">
+          <span class="entry-project">${jmark(18)}<span class="entry-name">AI漫剧工作流-Canvas</span>${icon('chevronDown', 12)}</span>
+          <span class="entry-build">${icon('activity', 15)}<span>构建</span>${badge ? '<i class="count">1</i>' : ''}</span>
+        </span>
         <span class="icon-btn">${icon('search', 16)}</span>
         <span class="icon-btn">${icon('more', 17)}</span>
         <span class="icon-btn active">${icon('panel', 17)}</span>
