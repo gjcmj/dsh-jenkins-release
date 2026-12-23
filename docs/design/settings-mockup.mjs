@@ -48,7 +48,7 @@ function backdrop() {
       <div class="bg-brand">${whale(23)}<span>DeepSeek Harness</span></div>
       <div class="bg-new"><span class="bg-new-box">${icon('plus', 14)}</span><span>新会话</span><kbd>⌘ K</kbd></div>
       <div class="bg-label">工作区</div>
-      <div class="bg-folder">${icon('folder', 15)}<span>Canvas</span>${icon('chevronDown', 12)}</div>
+      <div class="bg-folder">${icon('folder', 15)}<span>Aurora</span>${icon('chevronDown', 12)}</div>
       <div class="bg-sessions">
         <div class="bg-session active"><span>${icon('message', 15)}</span><span>Jenkins 发布流水线</span><em>刚刚</em></div>
         <div class="bg-session"><span>${icon('message', 15)}</span><span>检查自动构建标记</span><em>昨天</em></div>
@@ -57,17 +57,17 @@ function backdrop() {
       <div class="bg-side-foot"><span>${icon('cube', 15)}</span><span>插件</span><span class="bg-foot-gap">${icon('sliders', 15)}</span><span>设置</span></div>
     </aside>
     <main class="bg-main">
-      <div class="bg-main-head"><span>${icon('message', 15)} Jenkins 发布流水线</span><div><span class="bg-pill">${jmark(14)} Jenkins · Canvas 主站</span><span>${icon('more', 18)}</span><span>${icon('panel', 17)}</span></div></div>
+      <div class="bg-main-head"><span>${icon('message', 15)} Jenkins 发布流水线</span><div><span class="bg-entry">${jmark(20)}<i class="bg-entry-count">1</i></span><span>${icon('more', 18)}</span><span>${icon('panel', 17)}</span></div></div>
       <div class="bg-chat">
         <div class="bg-user-bubble">用 Jenkins 发布当前流水线，等待完成并告诉我结果。</div>
-        <div class="bg-assistant"><span class="bg-assistant-mark">${whale(18)}</span><div><p>正在等待 Jenkins 完成：</p><div class="bg-running-card"><span class="bg-run-orb">${jmark(20)}</span><div><strong>Jenkins 正在发布 <i>RUNNING</i></strong><small>Canvas 主站 · AI漫剧工作流-Canvas/main · #17</small><span class="bg-run-chip">DSH 自动发布 · 已运行 01:12</span><span class="bg-run-bar"></span></div></div></div></div>
+        <div class="bg-assistant"><span class="bg-assistant-mark">${whale(18)}</span><div><p>正在等待 Jenkins 完成：</p><div class="bg-running-card"><span class="bg-run-orb">${jmark(20)}</span><div><strong>Jenkins 正在发布 <i>RUNNING</i></strong><small>Aurora 发布平台-Web · aurora-web/main · #17</small><span class="bg-run-chip">DSH 自动发布 · 已运行 01:12</span><span class="bg-run-bar"></span></div></div></div></div>
       </div>
       <div class="bg-composer"><span>给 DeepSeek Harness 发消息…</span><span class="bg-composer-arrow">↑</span></div>
     </main>
     <aside class="bg-right">
       <div class="bg-right-tabs"><span class="bg-tab active">${jmark(15)} Jenkins ×</span><span class="bg-tab-plus">+</span><span class="bg-tab-tools">${icon('panel', 16)}</span></div>
       <div class="bg-right-title">${jmark(24)}<span>Jenkins 构建</span></div>
-      <div class="bg-right-project">${jmark(16)} Canvas 主站 <span class="bg-right-dot"></span> 已连接</div>
+      <div class="bg-right-project">${jmark(16)} Aurora 发布平台-Web <span class="bg-right-dot"></span> 已连接</div>
       <div class="bg-right-section">进行中</div>
       <div class="bg-right-run"><div>${icon('refresh', 18)}</div><div><strong>#17 构建中 <i>DSH 自动发布</i></strong><small>已运行 01:12</small><span class="bg-run-bar"></span></div></div>
       <div class="bg-right-section">历史构建</div>
@@ -135,13 +135,13 @@ function cleanHeader(statusKind, text) {
 
 function collapsedPage() {
   const connections = [
-    { glyph: 'server', title: 'Canvas 生产', sub: 'jenkins.canvas.example.com · alice' },
-    { glyph: 'server', title: 'Billing 生产', sub: 'ci.billing.example.com · deploy-bot' },
+    { glyph: 'server', title: 'Aurora 生产', sub: 'ci.aurora.example · alice' },
+    { glyph: 'server', title: 'Nimbus 预发', sub: 'ci.nimbus.example · deploy-bot' },
   ];
   const projects = [
-    { glyph: 'branch', title: 'Canvas 主站', sub: 'Canvas 生产 · AI漫剧工作流-Canvas/main' },
-    { glyph: 'branch', title: 'Canvas 管理端', sub: 'Canvas 生产 · AI漫剧工作流-Admin/main' },
-    { glyph: 'branch', title: 'Billing Web', sub: 'Billing 生产 · billing-web/main' },
+    { glyph: 'branch', title: 'Aurora 发布平台-Web', sub: 'Aurora 生产 · aurora-web/main' },
+    { glyph: 'branch', title: 'Aurora 管理后台', sub: 'Aurora 生产 · aurora-admin/main' },
+    { glyph: 'branch', title: 'Nimbus API', sub: 'Nimbus 预发 · nimbus-api/main' },
   ];
   return `
     ${cleanHeader('clean', '全部更改已保存')}
@@ -160,8 +160,8 @@ function field(label, value, { placeholder = '', hint = '' } = {}) {
 }
 
 function expandedConnection({ existing = true } = {}) {
-  const title = existing ? 'Canvas 生产' : '';
-  const baseUrl = existing ? 'https://jenkins.canvas.example.com' : '';
+  const title = existing ? 'Aurora 生产' : '';
+  const baseUrl = existing ? 'https://ci.aurora.example' : '';
   const username = existing ? 'alice' : '';
   return `<article class="row expanded dirty">
     <div class="row-head">
@@ -171,7 +171,7 @@ function expandedConnection({ existing = true } = {}) {
       <button type="button" class="icon-action trash-action" title="取消新建" aria-label="取消新建">${icon('trash', 16)}</button>
     </div>
     <div class="edit-body">
-      ${field('服务器地址', baseUrl, { placeholder: 'https://jenkins.example.com', hint: '' })}
+      ${field('服务器地址', baseUrl, { placeholder: 'https://ci.example.com', hint: '' })}
       <div class="edit-grid">
         <label class="field"><span class="field-label">用户名</span><input class="text-input" type="text" value="${username}" placeholder="Jenkins 用户 ID" spellcheck="false"></label>
         <label class="field"><span class="field-label">API Token <span class="field-state"><i></i>${existing ? '已保存' : '未配置'}</span></span><input class="text-input" type="password" value="" placeholder="${existing ? '留空表示保持不变' : '粘贴 API Token'}" autocomplete="new-password"></label>
@@ -186,8 +186,8 @@ function expandedConnection({ existing = true } = {}) {
 
 function editingPage() {
   const projects = [
-    { glyph: 'branch', title: 'Canvas 主站', sub: 'Canvas 生产 · AI漫剧工作流-Canvas/main', dirty: true },
-    { glyph: 'branch', title: 'Billing Web', sub: 'Billing 生产 · billing-web/main' },
+    { glyph: 'branch', title: 'Aurora 发布平台-Web', sub: 'Aurora 生产 · aurora-web/main', dirty: true },
+    { glyph: 'branch', title: 'Nimbus API', sub: 'Nimbus 预发 · nimbus-api/main' },
   ];
   return `
     ${cleanHeader('dirty', '2 项未保存')}
@@ -195,7 +195,7 @@ function editingPage() {
       ${sectionHead('连接', 2, '服务器与凭据；多个项目可以共用一条连接。')}
       <div class="rows">
         ${expandedConnection({ existing: true })}
-        ${row({ glyph: 'server', title: 'Billing 生产', sub: 'ci.billing.example.com · deploy-bot' })}
+        ${row({ glyph: 'server', title: 'Nimbus 预发', sub: 'ci.nimbus.example · deploy-bot' })}
       </div>
     </section>
     <section class="group projects">
@@ -206,14 +206,14 @@ function editingPage() {
 
 function newPage() {
   const projects = [
-    { glyph: 'branch', title: 'Canvas 主站', sub: 'Canvas 生产 · AI漫剧工作流-Canvas/main' },
+    { glyph: 'branch', title: 'Aurora 发布平台-Web', sub: 'Aurora 生产 · aurora-web/main' },
   ];
   return `
     ${cleanHeader('dirty', '1 项未保存')}
     <section class="group connections">
       ${sectionHead('连接', 2, '服务器与凭据；多个项目可以共用一条连接。')}
       <div class="rows">
-        ${row({ glyph: 'server', title: 'Canvas 生产', sub: 'jenkins.canvas.example.com · alice' })}
+        ${row({ glyph: 'server', title: 'Aurora 生产', sub: 'ci.aurora.example · alice' })}
         ${expandedConnection({ existing: false })}
       </div>
     </section>
@@ -256,7 +256,9 @@ button { cursor: pointer; }
 .bg-main { position: relative; display: flex; flex-direction: column; background: var(--dsw-alias-bg-layer-1); }
 .bg-main-head { height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--dsw-alias-border-l2); font-size: 13px; font-weight: 600; }
 .bg-main-head > div { display: flex; align-items: center; gap: 14px; color: var(--dsw-alias-label-secondary); }
-.bg-pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border: 1px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 28%, var(--dsw-alias-border-l2)); border-radius: 999px; color: var(--dsw-alias-state-business-primary); background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 7%, var(--dsw-alias-bg-layer-1)); font-size: 11px; font-weight: 550; }
+.bg-entry { position: relative; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--dsw-alias-border-l3); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); }
+.bg-entry .jmark { display: block; width: 20px; height: 20px; }
+.bg-entry-count { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--dsw-alias-bg-layer-1); border-radius: 999px; background: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-label-primary-foreground); font-size: 10px; line-height: 1; font-weight: 700; font-style: normal; }
 .bg-chat { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 76px 60px 0; gap: 14px; }
 .bg-user-bubble { align-self: flex-end; margin-right: 70px; padding: 10px 15px; border-radius: 16px 16px 4px 16px; background: var(--dsw-static-neutral-bluish-100); font-size: 13px; }
 .bg-assistant { display: flex; gap: 10px; align-items: flex-start; width: 620px; font-size: 13px; }

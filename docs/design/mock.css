@@ -174,14 +174,9 @@ body.dark .viewport {
 .chat-title { min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--text); }
 .chat-title .icon { color: var(--text3); }
 .chat-tools { display: flex; align-items: center; gap: 4px; flex: none; }
-.entry-split { height: 30px; margin-right: 2px; display: inline-flex; align-items: stretch; flex: none; border: 1px solid var(--border2); border-radius: 10px; background: var(--bg-card); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); overflow: hidden; font-size: 12px; line-height: 1; font-weight: 600; white-space: nowrap; }
-.entry-project { display: inline-flex; align-items: center; gap: 6px; max-width: 188px; padding: 0 6px 0 7px; color: var(--text); font-size: 12.5px; }
-.entry-project .j-mark { width: 18px; height: 18px; display: block; flex: none; border-radius: 4px; }
-.entry-project .icon { width: 12px; height: 12px; flex: none; color: var(--text3); }
-.entry-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.entry-build { display: inline-flex; align-items: center; gap: 5px; padding: 0 9px; border-left: 1px solid var(--border); color: var(--text2); }
-.entry-build .icon { width: 15px; height: 15px; flex: none; color: var(--accent-strong); }
-.entry-build .count { min-width: 17px; height: 17px; border-radius: 999px; padding: 0 4px; background: var(--accent); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; font-weight: 700; font-style: normal; }
+.entry-brand { position: relative; width: 32px; height: 32px; margin-right: 4px; display: inline-flex; align-items: center; justify-content: center; flex: none; border: 1px solid var(--border2); border-radius: 10px; background: var(--bg-card); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
+.entry-brand .j-mark { width: 20px; height: 20px; display: block; flex: none; border-radius: 4px; }
+.entry-brand .count { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; border: 2px solid var(--bg); border-radius: 999px; padding: 0 4px; background: var(--accent); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; font-weight: 700; font-style: normal; }
 .icon-btn { width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: var(--text2); flex: none; }
 .icon-btn.active { background: var(--accent-soft); color: var(--accent-strong); }
 .icon-btn.hover { background: var(--bg-soft); }

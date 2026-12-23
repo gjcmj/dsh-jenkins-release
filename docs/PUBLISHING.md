@@ -1,6 +1,6 @@
 # 发布准备：名称、GitHub 与 awesome-dsh-plugin
 
-> 状态：GitHub 仓库已发布，Release `v0.9.1` 已上线（取消单项目静默绑定；`v0.9.0` 为顶栏分体项目胶囊；`v0.8.1` 为设置项展开修复；`v0.8.0` 为初始发布），awesome-dsh-plugin PR **#25532** 已提交。仓库创建于 `2026-12-22T09:56:54Z`；年龄门槛预计在 `2026-12-23T09:56:54Z` 后自动转绿。公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
+> 状态：GitHub 仓库已发布，Release `v0.10.0` 已上线（B+C 综合顶栏、双语说明、虚构示例数据与 README 配图同步；`v0.9.1` 取消单项目静默绑定；`v0.9.0` 为分体项目胶囊；`v0.8.1` 为设置项展开修复；`v0.8.0` 为初始发布），awesome-dsh-plugin PR **#25532** 已提交。仓库创建于 `2026-12-22T09:56:54Z`；年龄门槛预计在 `2026-12-23T09:56:54Z` 后自动转绿。公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
 > 核验时间：2026-12-22（Asia/Shanghai）。
 
 ## 1. 名称决定
@@ -89,7 +89,7 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 4. ~~fork `awesome-dsh-plugin/awesome-dsh-plugin`，在 `data/plugins/` 新增上述 YAML；提 PR~~（已完成：`gjcmj:add-plugin-gjcmj-dsh-jenkins-release` → PR [#25532](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/25532)，提交 `18e70a5`，仅新增一个文件 8 行）。PR 的 `PR check` 在创建后处于 queued；仓库年龄门槛需等满 24 小时，指南说明该检查会自动重跑，无需空提交。
 5. 后续：PR 自动检查通过并人工核对后，README/站点自动生成；无需手改生成 README，也不需要再次投稿。
 6. npm：所有者已确认不发布 npm；不执行 npm publish。
-7. ~~给 GitHub Release 附版本无关预构建 `.tgz`，YAML `tarball` 指向 `releases/latest/download/...tgz`~~（已完成：Release `v0.8.0`、`v0.8.1`、`v0.9.0` 与 `v0.9.1` 均附两个 tarball 与 `SHA256SUMS.txt`；`latest` 解析到 `v0.9.1`）。
+7. ~~给 GitHub Release 附版本无关预构建 `.tgz`，YAML `tarball` 指向 `releases/latest/download/...tgz`~~（已完成：Release `v0.8.0`、`v0.8.1`、`v0.9.0`、`v0.9.1` 与 `v0.10.0` 均附两个 tarball 与 `SHA256SUMS.txt`；`latest` 解析到 `v0.10.0`）。
 
 ## 5. 发布资产清单
 
@@ -100,7 +100,7 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 - `assets/mark-small.svg` — 小尺寸加宽切口品牌图形（界面与设计预览使用）。
 - `icon.svg` — 插件管理器实际加载的透明图标（coral LAP）。
 - `screenshots.json` — 市场截图清单（6 张，相对路径）。
-- `docs/design/*.png` — 3200×2000 高保真界面预览，已统一珊瑚版 LAP 与新设置导航。
+- `docs/design/*.png` — 高保真界面预览，已统一珊瑚版 LAP、单 LAP 顶栏与设置导航；示例数据全部为虚构（Aurora / Nimbus，域名使用保留的 `.example`），已移除真实域名与真实项目名。
 - `docs/market/gjcmj__dsh-jenkins-release.yml` — 市场条目草稿，含 `icon` 与 `tarball`。
 - `.gitignore` — 忽略 node_modules、tgz 与 .DS_Store。
 - `dsh-jenkins-release/` — 已推送 GitHub 的公开副本（含以上全部文件与公开元数据）。
@@ -108,6 +108,7 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 - GitHub Release `v0.8.1` — 修复设置中连接/项目仅因 legacy id 相同而联动展开；附 `dsh-jenkins-release-0.8.1.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
 - GitHub Release `v0.9.0` — 顶栏入口改为分体项目胶囊：左侧选项目，右侧用脉冲图标 +「构建」打开 Jenkins 面板，活跃计数迁移到右侧，悬停/键盘聚焦显示自定义 tooltip；同步更新 README 高保真预览。附 `dsh-jenkins-release-0.9.0.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
 - GitHub Release `v0.9.1` — **取消单项目静默兜底**：每个新对话默认未绑定，即使全局只有一个 Jenkins 项目也必须由用户显式选择后才会显示项目并调用工具；无会话 ID 的内部直接运行时调用保留单一项目兼容。同时归档更短的顶栏入口提案图（仅设计，未改顶栏代码）。附 `dsh-jenkins-release-0.9.1.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
+- GitHub Release `v0.10.0` — 顶栏改为已确认的 **B+C 综合方案**：绑定态为 32 px 单一 LAP（角标在右上角），悬停只显示 tooltip，点击打开统一弹层（首行打开构建面板，下方切换项目/解除绑定）；未绑定为去色虚线 LAP + `!` + 临时「选择项目」CTA。同步 README 高保真图与全部虚构示例数据；补强中英文完整性与 DSH locale 跟随测试。附 `dsh-jenkins-release-0.10.0.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
 
 ## 6. 需要所有者确认
 

@@ -37,34 +37,37 @@ function jmark(size = 16) {
 
 function compactEntry({ variant = 'short', open = false } = {}) {
   const state = {
-    short: { label: 'Canvas 主站', count: 0, unbound: false },
-    long: { label: 'AI漫剧工作流-Canvas 前端生产发布', count: 0, unbound: false },
-    active: { label: 'Canvas 管理端', count: 2, unbound: false },
-    unbound: { label: '选择项目', count: 0, unbound: true },
-  }[variant === 'confirm' ? 'short' : variant];
+    short: { count: 0, unbound: false },
+    active: { count: 1, unbound: false },
+    unbound: { count: 0, unbound: true },
+  }[variant === 'confirm' ? 'short' : variant] ?? { count: 0, unbound: false };
+  const badge = state.count > 0 ? `<i class="jk-count">${state.count}</i>` : '';
+  const alert = state.unbound ? '<i class="jk-alert">!</i>' : '';
   return `<div class="jk-control-wrap${open ? ' is-menu-open' : ''}">
-    <div class="jk-split${state.unbound ? ' is-unbound' : ''}">
-      <button type="button" class="jk-trigger${open ? ' is-open' : ''}" title="${state.unbound ? '选择 Jenkins 项目' : `Jenkins · ${state.label}`}" aria-label="${state.unbound ? '选择 Jenkins 项目' : `Jenkins · ${state.label}`}" aria-haspopup="menu" aria-expanded="${open}">
-        <span class="jk-mark">${jmark(18)}</span>
-        <span class="jk-label">${state.label}</span>
-        <span class="jk-caret">${icon('chevronDown', 12)}</span>
-      </button>
-      <button type="button" class="jk-build-button" aria-label="打开 Jenkins 构建面板">${icon('activity', 15)}<span class="jk-build-label">构建</span>${state.count > 0 ? `<i class="jk-count">${state.count}</i>` : ''}</button>
-    </div>
+    <button type="button" class="jk-brand-button${state.unbound ? ' is-unbound' : ''}${open ? ' is-open' : ''}" aria-label="打开 Jenkins 快捷入口" aria-haspopup="menu" aria-expanded="${open}">
+      <span class="jk-mark">${jmark(20)}</span>${alert}${badge}
+    </button>
+    ${state.unbound ? `<button type="button" class="jk-unbound-cta"><span>选择项目</span>${icon('chevronDown', 11)}</button>` : ''}
     ${open ? projectMenu(variant) : ''}
   </div>`;
 }
 
 const projectRows = [
-  { name: 'Canvas 主站', meta: 'Canvas 生产 · AI漫剧工作流-Canvas/main', selected: true },
-  { name: 'Canvas 管理端', meta: 'Canvas 生产 · AI漫剧工作流-Admin/main', selected: false, hover: true },
-  { name: 'Billing Web', meta: 'Billing 生产 · billing-web/main', selected: false },
+  { name: 'Aurora 发布平台-Web', meta: 'Aurora 生产 · aurora-web/main', selected: true },
+  { name: 'Aurora 管理后台', meta: 'Aurora 生产 · aurora-admin/main', selected: false, hover: true },
+  { name: 'Nimbus API', meta: 'Nimbus 预发 · nimbus-api/main', selected: false },
 ];
 
 function projectMenu(variant) {
   const confirm = variant === 'confirm';
-  return `<div class="jk-menu" role="menu" aria-label="选择 Jenkins 项目">
-    <div class="jk-menu-head"><span class="jk-menu-title">Jenkins 项目</span><span class="jk-menu-context">当前对话</span></div>
+  const quickAction = variant === 'unbound' ? '' : `<button type="button" role="menuitem" class="jk-quick-action">
+    <span class="jk-quick-action-icon">${icon('activity', 16)}</span>
+    <span class="jk-quick-action-copy"><span class="jk-quick-action-title">打开 Jenkins 构建面板</span><span class="jk-quick-action-meta">Aurora 发布平台-Web</span></span>
+    <span class="jk-quick-action-key" aria-hidden="true">↵</span>
+  </button>`;
+  return `<div class="jk-menu" role="menu" aria-label="打开 Jenkins 快捷入口">
+    ${quickAction}
+    <div class="jk-menu-head"><span class="jk-menu-title">${variant === 'unbound' ? 'Jenkins 项目' : '切换项目'}</span><span class="jk-menu-context">当前对话</span></div>
     <div class="jk-menu-list">
       ${projectRows.map((row) => `<button type="button" role="menuitemradio" aria-checked="${row.selected}" class="jk-menu-item${row.selected ? ' is-selected' : ''}${row.hover ? ' is-hover' : ''}">
         <span class="jk-menu-copy"><span class="jk-menu-name">${row.name}</span><span class="jk-menu-meta">${row.meta}</span></span>
@@ -96,6 +99,8 @@ function topbar(variant = 'short', open = false) {
     </div>
     <div class="app-topbar-right">
       ${compactEntry({ variant, open })}
+      <span class="app-top-action">${icon('more', 17)}</span>
+      <span class="app-top-action is-active">${icon('panel', 17)}</span>
     </div>
   </header>`;
 }
@@ -106,7 +111,7 @@ function appBackdrop() {
       <div class="app-brand">${whale(22)}<span>DeepSeek Harness</span></div>
       <div class="app-new"><span class="app-new-plus">${icon('plus', 13)}</span><span>新会话</span><kbd>⌘ K</kbd></div>
       <div class="app-side-label">工作区</div>
-      <div class="app-folder">${icon('folder', 15)}<span>Canvas</span>${icon('chevronDown', 12)}</div>
+      <div class="app-folder">${icon('folder', 15)}<span>Aurora</span>${icon('chevronDown', 12)}</div>
       <div class="app-sessions">
         <div class="app-session is-active"><span>${icon('message', 14)}</span><span>Jenkins 发布流水线</span><em>刚刚</em></div>
         <div class="app-session"><span>${icon('message', 14)}</span><span>检查自动构建标记</span><em>昨天</em></div>
@@ -125,7 +130,7 @@ function appBackdrop() {
               <span class="app-result-icon">${jmark(22)}</span>
               <div class="app-result-main">
                 <div class="app-result-title">#16 构建成功 <span class="app-result-tag">DSH 自动发布</span></div>
-                <div class="app-result-sub">Canvas 主站 · AI漫剧工作流-Canvas/main · 1 分 0 秒</div>
+                <div class="app-result-sub">Aurora 发布平台-Web · aurora-web/main · 1 分 0 秒</div>
                 <div class="app-result-actions"><span>查看 Jenkins</span><span>展开日志</span></div>
               </div>
             </div>
@@ -159,24 +164,27 @@ button { font: inherit; }
 .app-conversation-title { font-size: 13px; font-weight: 600; letter-spacing: -0.005em; color: var(--dsw-alias-label-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-topbar-right { display: flex; align-items: center; gap: 8px; flex: none; position: relative; }
 
-/* ---------- split Jenkins project capsule ---------- */
-.jk-control-wrap { position: relative; display: inline-flex; flex: none; }
-.jk-split { display: inline-flex; align-items: stretch; height: 30px; flex: none; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, var(--dsw-alias-border-l2)); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); }
-.jk-split.is-unbound { border-color: var(--dsw-alias-border-l3); background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 80%, transparent); }
-.jk-control-wrap.is-menu-open .jk-split { border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 42%, var(--dsw-alias-border-l2)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent); }
-.jk-trigger { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 188px; flex: 0 1 auto; padding: 0 6px 0 7px; border: 0; border-radius: 9px 0 0 9px; background: transparent; color: var(--dsw-alias-label-primary); font-size: 12.5px; line-height: 1; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.jk-trigger.is-open { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 68%, var(--dsw-alias-label-primary)); }
-.jk-split.is-unbound .jk-trigger { color: var(--dsw-alias-label-secondary); font-weight: 500; }
-.jk-split.is-unbound .jk-trigger.is-open { color: var(--dsw-alias-label-primary); }
-.jk-mark { display: inline-flex; flex: none; }
-.jmark { display: block; border-radius: 4px; }
-.jk-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
-.jk-count { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; flex: none; border-radius: 999px; background: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-label-primary-foreground); font-size: 10px; line-height: 1; font-weight: 700; font-style: normal; }
-.jk-caret { display: inline-flex; flex: none; color: var(--dsw-alias-label-tertiary); margin-left: 1px; }
-.jk-trigger.is-open .jk-caret { color: var(--dsw-alias-state-business-primary); }
-.jk-build-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: auto; flex: none; padding: 0 9px; border: 0; border-left: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 11%, transparent); border-radius: 0 9px 9px 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.jk-build-button .icon { width: 15px; height: 15px; flex: none; }
-.jk-build-label { display: inline-block; line-height: 1; }
+/* ---------- single LAP brand entry + unified quick menu ---------- */
+.app-top-action { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; flex: none; border-radius: 9px; color: var(--dsw-alias-label-secondary); }
+.app-top-action.is-active { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.jk-control-wrap { position: relative; display: inline-flex; align-items: center; gap: 7px; flex: none; }
+.jk-brand-button { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; padding: 0; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, var(--dsw-alias-border-l2)); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); }
+.jk-brand-button .jk-mark { display: inline-flex; flex: none; }
+.jk-brand-button .jmark { display: block; width: 20px; height: 20px; border-radius: 4px; }
+.jk-brand-button.is-open { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, var(--dsw-alias-border-l2)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent); }
+.jk-brand-button.is-unbound { border-style: dashed; border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 52%, var(--dsw-alias-border-l2)); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 4%, var(--dsw-alias-bg-layer-1)); }
+.jk-brand-button.is-unbound .jmark { filter: grayscale(1); opacity: 0.42; }
+.jk-alert { position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border: 2px solid var(--dsw-alias-bg-layer-1); border-radius: 999px; background: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-label-on-color); font-size: 11px; line-height: 1; font-weight: 700; font-style: normal; }
+.jk-count { position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; flex: none; border: 2px solid var(--dsw-alias-bg-layer-1); border-radius: 999px; background: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-label-primary-foreground); font-size: 10px; line-height: 1; font-weight: 700; font-style: normal; }
+.jk-unbound-cta { display: inline-flex; align-items: center; gap: 4px; height: 28px; flex: none; padding: 0 7px 0 9px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, var(--dsw-alias-bg-layer-1)); color: var(--dsw-alias-state-error-primary); font-size: 11.5px; line-height: 1; font-weight: 600; white-space: nowrap; }
+.jk-unbound-cta .icon { width: 11px; height: 11px; flex: none; }
+.jk-quick-action { display: flex; align-items: center; gap: 9px; width: 100%; margin: 2px 0; padding: 8px 9px 8px 7px; border: 0; border-radius: 11px; background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); color: var(--dsw-alias-label-primary); text-align: left; }
+.jk-quick-action-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-state-business-primary); box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); }
+.jk-quick-action-icon .icon { width: 16px; height: 16px; }
+.jk-quick-action-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.jk-quick-action-title { color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 72%, var(--dsw-alias-label-primary)); font-size: 12.5px; line-height: 1.25; font-weight: 600; }
+.jk-quick-action-meta { color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jk-quick-action-key { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 4px; flex: none; border: 1px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 24%, var(--dsw-alias-border-l2)); border-radius: 6px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 1; }
 
 /* ---------- project picker popover ---------- */
 .jk-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; width: 372px; padding: 6px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 16px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 22px 60px rgba(26, 42, 74, 0.2), 0 5px 16px rgba(26, 42, 74, 0.1), 0 0 0 1px rgba(26, 42, 74, 0.03); }
@@ -295,29 +303,6 @@ function page({ title, number, caption: captionText, body }) {
 <body><div class="viewport">${body}${caption(number, captionText)}</div></body></html>`;
 }
 
-function entryBoard() {
-  return `<div class="app-window is-board">
-    ${topbar('short', false)}
-    <div class="board">
-      <div class="board-eyebrow">JENKINS HEADER ENTRY · SPLIT CAPSULE</div>
-      <h2>一个入口，两个明确动作</h2>
-      <p class="board-lead">左侧选项目，右侧看构建。共享外轮廓与品牌标识，中间一条细分隔线；动作有文字、有悬停提示，不再复用类似 DSH 侧栏开关的无标签图标。</p>
-      <div class="state-grid">
-        <div class="state-card"><div class="state-sample">${compactEntry({ variant: 'short' })}</div><div class="state-meta"><div class="state-title"><span class="state-index">1</span>已选择项目</div><p class="state-desc"><strong>左侧项目区</strong>：品牌图标 + 当前项目 + 下拉箭头，只负责打开项目菜单。</p></div></div>
-        <div class="state-card"><div class="state-sample">${compactEntry({ variant: 'long' })}</div><div class="state-meta"><div class="state-title"><span class="state-index">2</span>长项目名</div><p class="state-desc">项目区上限 <strong>188 px</strong>，超出后尾部省略；右侧「构建」始终完整保留，不被长名称挤掉。</p></div></div>
-        <div class="state-card"><div class="state-sample">${compactEntry({ variant: 'active' })}</div><div class="state-meta"><div class="state-title"><span class="state-index">3</span>有进行中构建</div><p class="state-desc">活跃构建数移到<strong>右侧「构建」旁</strong>，与面板动作自然对应；没有运行时计数自动消失。</p></div></div>
-        <div class="state-card"><div class="state-sample">${compactEntry({ variant: 'unbound' })}</div><div class="state-meta"><div class="state-title"><span class="state-index">4</span>未关联项目</div><p class="state-desc">左侧显示简短动作「选择项目」；右侧「构建」仍可进入面板，完成首次项目选择。</p></div></div>
-      </div>
-      <div class="board-notes">
-        <span class="board-note"><span class="dot"></span><strong>左侧选项目</strong>，只开项目菜单</span>
-        <span class="board-note"><span class="dot"></span><strong>右侧看构建</strong>，脉冲图标 + 可见文字</span>
-        <span class="board-note"><span class="dot"></span>悬停 / 键盘聚焦出现自定义 tooltip</span>
-        <span class="board-rule">项目区 ≤ 188 px · 构建区含文字与计数 · DSH 原生侧栏按钮不改</span>
-      </div>
-    </div>
-  </div>`;
-}
-
 function appPage({ variant, open = false, callouts = [] }) {
   return `<div class="app-window is-app">
     ${topbar(variant, open)}
@@ -328,13 +313,8 @@ function appPage({ variant, open = false, callouts = [] }) {
 
 const files = [
   {
-    file: '07-jenkins-header-compact.html', title: 'Jenkins 顶栏入口 · 分体项目胶囊', number: '07',
-    caption: '顶栏入口 · 左侧选项目，右侧直接打开 Jenkins 构建面板；用文字与活动脉冲图标告别“撞脸”',
-    body: entryBoard(),
-  },
-  {
-    file: '08-jenkins-project-picker.html', title: 'Jenkins 项目菜单 · 切换与解除关联', number: '08',
-    caption: '项目菜单 · 列出当前对话可选项目；底部“解除此对话的关联”仅影响当前对话，不删除全局配置',
+    file: '08-jenkins-project-picker.html', title: 'Jenkins 快捷入口 · 打开面板、切换项目与解除关联', number: '08',
+    caption: '点击 LAP 打开统一快捷入口 · 首行直达 Jenkins 构建面板，下方切换当前对话项目或解除关联（示例为虚构数据）',
     body: appPage({ variant: 'short', open: true }),
   },
   {

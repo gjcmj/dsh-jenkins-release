@@ -53,6 +53,18 @@ test('client dictionaries are complete and every error code resolves to a locali
   }
 });
 
+test('UI follows the host locale through complete zh/en dictionaries and bilingual plugin metadata', () => {
+  assert.match(source, /ctx\.effect\(\(\) => ctx\.locale\.register\(NS, \{ zh, en \}\), 'dsh-jenkins: dictionaries'\)/);
+  assert.match(source, /const t = ctx\.locale\.bind\(NS\)/);
+  const zhMeta = JSON.parse(readFileSync(new URL('../locale/zh.json', import.meta.url), 'utf8'));
+  const enMeta = JSON.parse(readFileSync(new URL('../locale/en.json', import.meta.url), 'utf8'));
+  assert.equal(zhMeta.meta.title, 'Jenkins 自动化');
+  assert.equal(enMeta.meta.title, 'Jenkins automation');
+  assert.ok(zhMeta.meta.description.trim().length > 30);
+  assert.ok(enMeta.meta.description.trim().length > 30);
+  assert.notEqual(zhMeta.meta.description, enMeta.meta.description);
+});
+
 test('settings CSS uses only DSH theme variables and keeps required/status semantics', () => {
   const styleMatch = /const STYLE = `([\s\S]*?)`\.trim\(\);/.exec(source);
   assert.ok(styleMatch, 'STYLE template missing');
@@ -105,8 +117,9 @@ test('Jenkins sidebar, header entry, and live chat cards are wired through publi
   assert.match(source, /function activityFor\(sessionId\)/);
   assert.match(source, /apiRequest\('\/session-target'/);
   assert.match(source, /className: 'dsh-jk-project-menu'/);
-  assert.match(source, /dsh-jk-entry-label/);
-  assert.match(source, /dsh-jk-build-button/);
+  assert.match(source, /dsh-jk-brand-button/);
+  assert.match(source, /dsh-jk-unbound-cta/);
+  assert.match(source, /dsh-jk-quick-action/);
   assert.match(source, /dsh-jk-menu-item/);
   assert.match(source, /dsh-jk-unlink-button/);
   assert.match(source, /dsh-jk-unbind-confirm/);
@@ -160,53 +173,84 @@ test('settings expansion keys isolate connections from projects even when legacy
   assert.doesNotMatch(source, /setExpanded\(\(previous\) => \{ const next = new Set\(previous\); next\.delete\(id\); return next; \}\)/);
 });
 
-test('header entry is one split capsule: picker on the left, explicit builds action and tooltip on the right', () => {
+test('header entry is a single LAP brand button: explicit unbound CTA and one unified quick menu', () => {
   const headerStart = source.indexOf('function JenkinsHeaderEntry');
   assert.ok(headerStart > 0, 'JenkinsHeaderEntry must exist');
   const headerEnd = source.indexOf('    function BuildRow', headerStart);
   assert.ok(headerEnd > headerStart, 'JenkinsHeaderEntry boundary must resolve');
   const header = source.slice(headerStart, headerEnd);
-  const buildStart = header.indexOf('const panelButton = h(');
+  const triggerStart = header.indexOf('const trigger = h(');
+  const unboundStart = header.indexOf('const unboundCta =');
   const menuStart = header.indexOf('let menu = null;');
-  assert.ok(buildStart > 0 && menuStart > buildStart, 'build button and menu boundaries must resolve');
-  const triggerAndBefore = header.slice(0, buildStart);
-  const buildButton = header.slice(buildStart, menuStart);
+  assert.ok(triggerStart > 0 && unboundStart > triggerStart && menuStart > unboundStart, 'trigger, CTA and menu boundaries must resolve');
+  const triggerButton = header.slice(triggerStart, unboundStart);
+  const unboundCta = header.slice(unboundStart, menuStart);
+  const menuBlock = header.slice(menuStart);
 
-  // One visual capsule contains the project selector and the direct sidebar action.
-  assert.match(source, /\.dsh-jk-split \{ display: inline-flex; align-items: stretch; height: 30px;/);
-  assert.match(source, /\.dsh-jk-header-entry\.is-menu-open \.dsh-jk-split \{/);
-  assert.match(header, /h\('div', \{ className: `dsh-jk-split\$\{target === null \? ' is-unbound' : ''\}` \}, trigger, panelButton\)/);
-  assert.doesNotMatch(source, /dsh-jk-entry-open/, 'the ambiguous standalone panel icon must stay removed');
-  assert.doesNotMatch(header, /name: 'panel'/, 'header must not reuse the generic DSH panel glyph');
+  // One 32x32 brand button replaces the long capsule, its text button and the generic panel glyph.
+  assert.match(source, /\.dsh-jk-header-entry \{ position: relative; display: inline-flex; align-items: center; gap: 7px;/);
+  assert.match(source, /\.dsh-jk-brand-button \{ position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;/);
+  assert.match(header, /className: `dsh-jk-brand-button\$\{target === null \? ' is-unbound' : ''\}\$\{menuOpen \? ' is-open' : ''\}`/);
+  assert.doesNotMatch(source, /dsh-jk-entry-open|dsh-jk-build-button|dsh-jk-split|uiTargetBuildsShort/, 'old long-entry UI must stay removed');
+  assert.doesNotMatch(triggerButton, /\bpanelButton\b|\bopenPanel\b/, 'clicking the LAP must open the unified quick menu, not the panel directly');
+  assert.doesNotMatch(triggerButton, /\btriggerLabel\b/, 'the bound topbar must not render the project name as visible text');
+  assert.match(triggerButton, /h\(JenkinsMark, \{ size: 20 \}\)/);
+  assert.match(triggerButton, /'aria-label': triggerAria, 'aria-haspopup': 'menu', 'aria-expanded': menuOpen/);
+  assert.match(triggerButton, /'aria-describedby': brandTooltipId/);
+  assert.doesNotMatch(triggerButton, /\btitle:/, 'tooltip is custom, not a native title attribute');
 
-  // The count belongs to the builds action, not to the project picker.
-  const triggerStart = triggerAndBefore.indexOf('const trigger = h(');
-  assert.ok(triggerStart > 0);
-  assert.doesNotMatch(triggerAndBefore.slice(triggerStart), /\bbadge\b/, 'project trigger must not render the running badge');
-  assert.match(buildButton, /\bbadge\b/, 'builds button must render the running badge');
+  // Bound: count badge; unbound: coral alert badge and a temporary text CTA.
   assert.match(header, /const activeLabel = active > 99 \? '99\+' : String\(active\);/);
   assert.match(header, /const badge = active > 0 \? h\('i', \{ className: 'dsh-jk-count', 'aria-hidden': true \}, activeLabel\) : null;/);
+  assert.match(triggerButton, /target === null \? h\('i', \{ className: 'dsh-jk-alert', 'aria-hidden': true \}, '!'\) : badge/);
+  assert.match(header, /const unboundCtaLabel = t\('uiTargetUnbound'\);/);
+  assert.match(header, /const unboundCta = target === null \? h\('button', \{/);
+  assert.match(unboundCta, /className: `dsh-jk-unbound-cta\$\{menuOpen \? ' is-open' : ''\}`/);
+  assert.match(unboundCta, /h\('span', null, unboundCtaLabel\)/);
+  assert.match(unboundCta, /h\(JkIcon, \{ name: 'chevronDown', size: 11 \}\)\) : null;/);
+  assert.match(source, /\.dsh-jk-brand-button\.is-unbound \{ border-style: dashed; border-color: color-mix\(in srgb, var\(--dsw-alias-state-error-primary\) 52%, var\(--dsw-alias-border-l2\)\);/);
+  assert.match(source, /\.dsh-jk-brand-button\.is-unbound \.dsh-jk-mark \{ filter: grayscale\(1\); opacity: 0\.42; \}/);
+  assert.match(source, /\.dsh-jk-alert \{ position: absolute; top: -6px; right: -6px;[^}]*background: var\(--dsw-alias-state-error-primary\);/);
+  assert.match(source, /\.dsh-jk-unbound-cta \{ display: inline-flex;[^}]*color: var\(--dsw-alias-state-error-primary\);/);
 
-  // Visible label + distinct pulse glyph + accessible focus tooltip.
-  assert.match(header, /h\(JkIcon, \{ name: 'activity', size: 15, className: 'dsh-jk-build-pulse' \}\)/);
-  assert.match(buildButton, /h\('span', \{ className: 'dsh-jk-build-label' \}, t\('uiTargetBuildsShort'\)\)/);
-  assert.match(buildButton, /className: 'dsh-jk-build-button'/);
-  assert.match(buildButton, /'aria-label': t\('uiTargetOpenAria'\), 'aria-describedby': buildTooltipId/);
-  assert.doesNotMatch(buildButton, /\btitle:/, 'use the custom tooltip instead of a native title tooltip');
-  assert.match(buildButton, /h\('span', \{ id: buildTooltipId, role: 'tooltip', className: 'dsh-jk-build-tooltip' \}/);
-  assert.match(buildButton, /h\('span', \{ className: 'dsh-jk-build-tooltip-title' \}, t\('uiTargetOpenAria'\)\)/);
-  assert.match(buildButton, /h\('span', \{ className: 'dsh-jk-build-tooltip-status' \}/);
-  assert.match(buildButton, /t\('uiTargetBuildActiveStatus', \{ count: activeLabel \}\)/);
+  // Hover/focus tooltip is informational only; it never obeys a native title.
+  assert.match(triggerButton, /h\('span', \{ id: brandTooltipId, role: 'tooltip', className: 'dsh-jk-brand-tooltip' \}/);
+  assert.match(triggerButton, /h\('span', \{ className: 'dsh-jk-brand-tooltip-title' \}, triggerAria\)/);
+  assert.match(triggerButton, /h\('span', \{ className: 'dsh-jk-brand-tooltip-meta' \}, t\('uiTargetTooltipProject', \{ name: target\.name \}\)\)/);
+  assert.match(triggerButton, /h\('span', \{ className: 'dsh-jk-brand-tooltip-meta' \}, t\('uiTargetTooltipUnbound'\)\)/);
+  assert.match(triggerButton, /h\('span', \{ className: 'dsh-jk-brand-tooltip-status' \}/);
+  assert.match(triggerButton, /t\('uiTargetBuildActiveStatus', \{ count: activeLabel \}\)/);
+  assert.match(source, /\.dsh-jk-brand-tooltip \{ position: absolute; top: calc\(100% \+ 11px\); left: 50%;[^}]*opacity: 0; visibility: hidden; transform: translateX\(-50%\) translateY\(-2px\);/);
+  assert.match(source, /\.dsh-jk-header-entry:not\(\.is-menu-open\) \.dsh-jk-brand-button:hover:not\(:disabled\) > \.dsh-jk-brand-tooltip, \.dsh-jk-header-entry:not\(\.is-menu-open\) \.dsh-jk-brand-button:focus-visible > \.dsh-jk-brand-tooltip \{ opacity: 1; visibility: visible; transform: translateX\(-50%\) translateY\(0\); \}/);
+  assert.match(source, /\.dsh-jk-brand-button:focus-visible, \.dsh-jk-unbound-cta:focus-visible, \.dsh-jk-quick-action:focus-visible,/);
 
-  // Tooltip is hidden by default, revealed on pointer hover and keyboard focus.
-  assert.match(source, /\.dsh-jk-build-tooltip \{ position: absolute; top: calc\(100% \+ 11px\); right: 0;[^}]*opacity: 0; visibility: hidden; transform: translateY\(-2px\);/);
-  assert.match(source, /\.dsh-jk-build-button:hover:not\(:disabled\) \.dsh-jk-build-tooltip, \.dsh-jk-build-button:focus-visible \.dsh-jk-build-tooltip \{ opacity: 1; visibility: visible; transform: translateY\(0\); \}/);
-  assert.match(source, /\.dsh-jk-entry:focus-visible, \.dsh-jk-build-button:focus-visible \{ outline: 2px solid var\(--dsw-alias-state-business-primary\);/);
+  // Clicking the LAP opens one menu whose first action is the panel shortcut; projects and unbind follow.
+  assert.match(menuBlock, /const quickAction = target === null \? null : h\('button', \{/);
+  assert.match(menuBlock, /role: 'menuitem', className: 'dsh-jk-quick-action', disabled: pending !== null,\s+onClick: openPanel,/);
+  assert.match(menuBlock, /h\('span', \{ className: 'dsh-jk-quick-action-title' \}, t\('uiTargetOpenAria'\)\)/);
+  assert.match(menuBlock, /h\('span', \{ className: 'dsh-jk-quick-action-meta' \},/);
+  assert.match(menuBlock, /active > 0 \? `\$\{target\.name\} · \$\{t\('uiTargetBuildActiveStatus', \{ count: activeLabel \}\)\}` : target\.name/);
+  assert.match(menuBlock, /h\('span', \{ className: 'dsh-jk-quick-action-key', 'aria-hidden': true \}, '↵'\)/);
+  assert.match(menuBlock, /ref: menuRef, id: quickMenuId, className: 'dsh-jk-project-menu', role: 'menu', 'aria-label': triggerAria/);
+  assert.match(menuBlock, /quickAction,\s+h\('div', \{ className: 'dsh-jk-menu-head' \}/);
+  assert.match(menuBlock, /target === null \? t\('uiTargetMenuTitle'\) : t\('uiTargetMenuSwitchTitle'\)/);
+  assert.match(menuBlock, /className: 'dsh-jk-unlink-button'/);
+  assert.match(source, /\.dsh-jk-quick-action \{ display: flex; align-items: center; gap: 9px; width: 100%;/);
+  assert.match(source, /\.dsh-jk-quick-action-title \{[^}]*color: color-mix\(in srgb, var\(--dsw-alias-state-business-primary\) 72%, var\(--dsw-alias-label-primary\)\);/);
+
+  // Bound menu focuses the primary panel action first; unbound focuses the project list.
+  assert.match(header, /const initial = target !== null\s+\? menu\.querySelector\('\.dsh-jk-quick-action'\)/);
 
   const zh = objectLiteralAfter('const zh = ');
   const en = objectLiteralAfter('const en = ');
-  assert.equal(zh.uiTargetBuildsShort, '构建');
-  assert.equal(en.uiTargetBuildsShort, 'Builds');
+  assert.equal(zh.uiTargetQuickEntryAria, '打开 Jenkins 快捷入口');
+  assert.equal(en.uiTargetQuickEntryAria, 'Open Jenkins quick menu');
+  assert.equal(typeof zh.uiTargetMenuSwitchTitle, 'string');
+  assert.equal(typeof en.uiTargetMenuSwitchTitle, 'string');
+  assert.match(zh.uiTargetTooltipProject, /\{name\}/);
+  assert.match(en.uiTargetTooltipProject, /\{name\}/);
+  assert.equal(typeof zh.uiTargetTooltipUnbound, 'string');
+  assert.equal(typeof en.uiTargetTooltipUnbound, 'string');
   assert.match(zh.uiTargetBuildActiveStatus, /\{count\}/);
   assert.match(en.uiTargetBuildActiveStatus, /\{count\}/);
 });

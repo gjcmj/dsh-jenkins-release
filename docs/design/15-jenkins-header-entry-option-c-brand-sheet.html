@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>单一 LAP 按钮 + 统一弹层：一个图标，两个动作</title><link rel="stylesheet" href="settings-theme.css"><style>
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1600px; height: 1010px; overflow: hidden; }
+body {
+  font-family: var(--dsh-font-family-text-default); color: var(--dsw-alias-label-primary);
+  background:
+    radial-gradient(880px 600px at 8% 0%, #ffffff 0%, rgba(255,255,255,0) 68%),
+    radial-gradient(820px 620px at 97% 96%, #dce7f7 0%, rgba(255,255,255,0) 64%),
+    linear-gradient(135deg, #e9eef7 0%, #f4f5f8 48%, #e7eef7 100%);
+}
+.viewport { position: relative; width: 1600px; height: 1010px; padding: 40px 64px 26px; }
+.tophead { display: flex; align-items: flex-start; justify-content: space-between; gap: 30px; margin-bottom: 20px; }
+.eyebrow { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; font-size: 11px; line-height: 1; letter-spacing: .13em; font-weight: 700; color: #63758c; }
+.eyebrow img { width: 20px; height: 20px; display: block; }
+h1 { margin: 0; font-size: 33px; line-height: 1.2; letter-spacing: -.035em; font-weight: 700; color: #142033; }
+.lead { margin: 10px 0 0; max-width: 1040px; font-size: 14.5px; line-height: 1.55; color: #5b6a7e; letter-spacing: .003em; }
+.lead b { color: #334b66; font-weight: 650; }
+.verdict { display: inline-flex; align-items: center; flex: none; gap: 9px; height: 33px; margin-top: 3px; padding: 0 13px; border: 1px solid rgba(102,128,164,.28); border-radius: 999px; background: rgba(255,255,255,.68); color: #46617f; font-size: 10.5px; line-height: 1; font-weight: 700; letter-spacing: .045em; white-space: nowrap; box-shadow: 0 5px 16px rgba(31,53,96,.06); }
+.verdict i { width: 7px; height: 7px; border-radius: 50%; background: #E95546; box-shadow: 0 0 0 3px rgba(233,85,70,.12); }
+.card { border: 1px solid rgba(25,42,70,.09); background: var(--dsw-alias-bg-layer-1); box-shadow: 0 18px 44px rgba(31,53,96,.10), 0 3px 9px rgba(31,53,96,.04); }
+
+/* topbar specimen */
+.stage { position: relative; min-height: 160px; padding: 26px 36px 51px; border-radius: 22px; overflow: hidden; }
+.stage::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 34%; pointer-events: none; background: linear-gradient(90deg, rgba(248,251,255,0), rgba(244,249,255,.9)); }
+.topbar-demo { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; height: 44px; width: max-content; margin-left: 22px; }
+.tb-icon { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: #667486; flex: none; }
+.tb-dots { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: #576677; flex: none; }
+.tb-dsh { width: 35px; height: 35px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; color: #2f4053; background: #eef1f5; flex: none; }
+.stage-call { position: absolute; z-index: 3; display: flex; align-items: center; gap: 5px; font-size: 10.5px; line-height: 1; color: #526a85; font-weight: 600; white-space: nowrap; }
+.stage-call .num { display: inline-flex; width: 15px; height: 15px; align-items: center; justify-content: center; border-radius: 50%; background: #e8f1ff; color: #2464b5; font-size: 9px; font-weight: 750; }
+.stage-call .line { position: absolute; bottom: 100%; left: 7px; width: 1px; height: 15px; background: linear-gradient(#b8cdea, rgba(184,205,234,0)); }
+.width-pill { position: absolute; z-index: 3; right: 30px; top: 29px; display: flex; align-items: center; gap: 7px; padding: 8px 11px; border-radius: 10px; background: #f1f7ff; border: 1px solid #d6e6fb; color: #3e5874; font-size: 10.5px; line-height: 1.3; font-weight: 600; white-space: nowrap; }
+.width-pill b { color: #1e5ca6; font-weight: 750; }
+.width-pill s { color: #8a9bb0; text-decoration-color: #c06d63; text-decoration-thickness: 1.5px; font-weight: 600; }
+.width-pill .arrow { color: #7b93ad; }
+
+/* state cards */
+.section-head { display: flex; align-items: baseline; gap: 13px; margin: 21px 4px 11px; }
+.section-head h2 { margin: 0; font-size: 15.5px; line-height: 1.2; letter-spacing: -.01em; font-weight: 650; color: #203149; }
+.section-head span { font-size: 10px; letter-spacing: .12em; font-weight: 700; color: #8493a5; }
+.section-head .rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(45,68,100,.12), rgba(45,68,100,0)); margin-left: 8px; }
+.states { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.state { height: 354px; border-radius: 19px; overflow: hidden; display: flex; flex-direction: column; }
+.state-head { display: flex; align-items: center; gap: 7px; padding: 15px 16px 0; }
+.state-head .idx { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 7px; background: #eef4fc; color: #366499; font-size: 9.5px; font-weight: 750; }
+.state-head h3 { margin: 0; font-size: 11.5px; font-weight: 650; letter-spacing: -.005em; color: #26384f; white-space: nowrap; }
+.state-head .sub { margin-left: auto; font-size: 9px; color: #91a0b1; letter-spacing: .03em; white-space: nowrap; }
+.state-stage { position: relative; flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 25px 12px 0; margin: 11px 12px 0; border-radius: 13px; background: linear-gradient(180deg, #f8fafd 0%, #f3f6fa 100%); border: 1px solid rgba(32,53,84,.055); overflow: hidden; }
+.state-stage .toolbar { display: flex; align-items: center; gap: 9px; }
+.state-stage .toolbar .tb-icon { width: 28px; height: 28px; }
+.state-stage .toolbar .tb-dots { width: 28px; height: 28px; }
+.state-stage .toolbar .tb-dsh { width: 30px; height: 30px; border-radius: 9px; background: #e9eef5; }
+.state-copy { padding: 10px 16px 14px; font-size: 10.5px; line-height: 1.56; color: #6c7d91; }
+.state-copy strong { color: #3f536b; font-weight: 650; }
+.state-copy em { font-style: normal; color: #b25b50; font-weight: 600; }
+
+/* shared badges and tooltips */
+.count-badge { position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border: 2px solid var(--dsw-alias-bg-layer-1); border-radius: 999px; background: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-label-primary-foreground); font-size: 10px; line-height: 1; font-weight: 700; font-style: normal; pointer-events: none; }
+.alert-badge { position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border: 2px solid #ffffff; border-radius: 999px; background: #E95546; color: #ffffff; font-size: 11px; line-height: 1; font-weight: 800; font-style: normal; pointer-events: none; }
+.tip { position: absolute; top: calc(100% + 11px); left: 50%; transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: max-content; max-width: 230px; padding: 9px 11px 10px; border-radius: 10px; background: #202b39; color: #f5f8fc; box-shadow: 0 12px 26px rgba(18,31,50,.24), 0 0 0 1px rgba(255,255,255,.06); text-align: left; white-space: nowrap; pointer-events: none; }
+.tip::before { content: ''; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; border-radius: 2px; background: #202b39; transform: translateX(-50%) rotate(45deg); }
+.tip .tt-title { font-size: 11px; line-height: 1.25; font-weight: 600; letter-spacing: .005em; }
+.tip .tt-meta { color: #c2cedf; font-size: 9.5px; line-height: 1.3; font-weight: 450; }
+.tip .tt-status { display: inline-flex; align-items: center; gap: 5px; color: #b7c5d7; font-size: 9.5px; line-height: 1.25; font-weight: 500; }
+.tip .tt-status i { width: 5px; height: 5px; flex: none; border-radius: 50%; background: #ff8476; box-shadow: 0 0 0 2px rgba(255,132,118,.16); }
+.tip.left { left: auto; right: -1px; transform: none; }
+.tip.left::before { left: auto; right: 12px; transform: rotate(45deg); }
+
+/* Option A: icon capsule */
+.a-cap { display: inline-flex; align-items: stretch; height: 32px; flex: none; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 13%, var(--dsw-alias-border-l2)); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); }
+.a-cap .cap-brand { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 35px; flex: none; border-radius: 9px 0 0 9px; }
+.a-cap .cap-brand img { width: 20px; height: 20px; display: block; }
+.a-cap .cap-caret { display: inline-flex; align-items: center; justify-content: center; width: 26px; flex: none; border-left: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 11%, transparent); border-radius: 0 9px 9px 0; color: var(--dsw-alias-label-tertiary); }
+.a-cap .cap-brand.hover, .a-cap .cap-caret.hover { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 82%, var(--dsw-alias-label-primary)); }
+.a-cap .cap-brand.focus { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; z-index: 2; background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); border-radius: 9px; }
+.a-cap.is-open { border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 44%, var(--dsw-alias-border-l2)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent); }
+.a-cap.is-open .cap-caret { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 82%, var(--dsw-alias-label-primary)); }
+.a-cap.is-unbound { border-style: dashed; border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 42%, var(--dsw-alias-border-l2)); background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 3%, var(--dsw-alias-bg-layer-1)); }
+.a-cap.is-unbound .cap-brand img { filter: grayscale(1); opacity: .42; }
+.a-cap.is-unbound .cap-caret.unbound-cta { width: auto; gap: 5px; padding: 0 10px 0 9px; border-left: 0; color: var(--dsw-alias-state-business-primary); font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+/* Option B/C: single brand button */
+.brandbtn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 12%, var(--dsw-alias-border-l2)); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); }
+.brandbtn img { width: 20px; height: 20px; display: block; }
+.brandbtn.hover { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, var(--dsw-alias-border-l2)); }
+.brandbtn.focus { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, var(--dsw-alias-border-l2)); }
+.brandbtn.is-unbound { border-style: dashed; border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 52%, var(--dsw-alias-border-l2)); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 4%, var(--dsw-alias-bg-layer-1)); }
+.brandbtn.is-unbound img { filter: grayscale(1); opacity: .42; }
+.brandbtn .alert-badge { top: -5px; right: -5px; }
+.unbound-wrap { display: inline-flex; align-items: center; gap: 7px; }
+.unbound-pill { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 7px 0 9px; border-radius: 8px; background: #fff1ee; color: #b54b40; font-size: 11px; line-height: 1; font-weight: 650; white-space: nowrap; }
+.unbound-pill b { color: #c1574b; font-size: 11px; font-weight: 750; }
+
+/* compact menu preview for A and C */
+.menu-demo { position: absolute; z-index: 5; top: 74px; left: 12px; right: 12px; padding: 5px; border: 1px solid rgba(24,38,62,.11); border-radius: 13px; background: #ffffff; box-shadow: 0 14px 30px rgba(31,53,96,.17), 0 3px 8px rgba(31,53,96,.07); font-size: 10px; text-align: left; }
+.menu-top { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 5px; }
+.menu-top b { font-size: 9px; letter-spacing: .045em; color: #62748a; font-weight: 700; }
+.menu-top span { font-size: 9px; color: #93a0af; }
+.menu-row { display: flex; align-items: center; gap: 6px; padding: 6px 7px; border-radius: 8px; }
+.menu-row.sel { background: #f2f7ff; }
+.menu-row .dot { width: 6px; height: 6px; border-radius: 50%; background: #c7d2df; margin: 0 3px; flex: none; }
+.menu-row.sel .dot { background: #4176e6; }
+.menu-row .nm { flex: 1; min-width: 0; font-weight: 600; color: #26384e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-row .meta { color: #8b99a9; font-size: 8.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 98px; }
+.menu-row .check { color: #4176e6; flex: none; }
+.menu-sep { height: 1px; background: #eef1f5; margin: 3px 7px; }
+.menu-unlink { display: flex; align-items: center; gap: 6px; padding: 6px 7px 4px; color: #9a4a43; font-size: 9px; font-weight: 600; }
+
+/* Option B: panel preview */
+.mini-panel { position: absolute; top: 67px; left: 15px; right: 15px; padding: 12px 12px 11px; border: 1px solid rgba(24,38,62,.1); border-radius: 14px; background: #ffffff; box-shadow: 0 14px 30px rgba(31,53,96,.15), 0 3px 8px rgba(31,53,96,.06); text-align: left; }
+.mp-head { display: flex; align-items: center; gap: 6px; font-size: 10px; color: #64768b; font-weight: 600; }
+.mp-head img { width: 15px; height: 15px; display: block; margin-left: -2px; }
+.mp-head .mp-refresh { margin-left: auto; color: #90a0b2; display: inline-flex; }
+.mp-project-label { margin-top: 9px; font-size: 8.5px; font-weight: 700; letter-spacing: .07em; color: #8b9aab; }
+.mp-project { margin-top: 4px; display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 31px; padding: 0 7px 0 9px; border: 1px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 38%, var(--dsw-alias-border-l2)); border-radius: 9px; background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 6%, var(--dsw-alias-bg-layer-1)); color: #1d4f8d; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.mp-project .mp-chev { color: #3c6fae; display: inline-flex; flex: none; }
+.mp-sub { display: flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 9px; color: #728499; white-space: nowrap; }
+.mp-sub .mp-dot { width: 4px; height: 4px; border-radius: 50%; background: #9fb0c3; }
+.mp-hint { margin-top: 8px; padding-top: 7px; border-top: 1px solid #edf1f6; font-size: 9px; line-height: 1.45; color: #7e90a5; }
+
+/* Option C: unified sheet */
+.sheet { position: absolute; z-index: 6; top: 73px; left: 11px; right: 11px; padding: 5px; border: 1px solid rgba(24,38,62,.11); border-radius: 14px; background: #ffffff; box-shadow: 0 16px 32px rgba(31,53,96,.18), 0 3px 8px rgba(31,53,96,.07); font-size: 10px; text-align: left; }
+.sheet-action { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 7px; border-radius: 10px; background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); color: #1e518e; }
+.sheet-action .sa-icon { display: inline-flex; align-items: center; justify-content: center; width: 25px; height: 25px; flex: none; border-radius: 7px; background: #ffffff; color: #2464b5; box-shadow: 0 1px 2px rgba(25,55,100,.08); }
+.sheet-action .sa-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.sheet-action .sa-title { font-size: 10.5px; font-weight: 650; line-height: 1.25; color: #1d467a; }
+.sheet-action .sa-meta { font-size: 8.5px; color: #748ca6; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-action .sa-key { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; flex: none; border: 1px solid #c8d9ed; border-radius: 5px; background: #ffffff; color: #6385aa; }
+.sheet .menu-top { padding-top: 7px; }
+.sheet .menu-row { padding-top: 5px; padding-bottom: 5px; }
+.sheet .menu-unlink { padding-bottom: 3px; }
+
+/* bottom take */
+.takeaway { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 18px; border-radius: 14px; background: rgba(255,255,255,.70); border: 1px solid rgba(31,53,96,.08); box-shadow: 0 6px 18px rgba(31,53,96,.045); font-size: 10.5px; line-height: 1.55; color: #63778e; }
+.takeaway .tk-label { display: inline-flex; align-items: center; height: 21px; padding: 0 8px; border-radius: 6px; background: #e9f2ff; color: #2c64a4; font-size: 9.5px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; flex: none; }
+.takeaway b { color: #334c66; font-weight: 650; }
+.takeaway em { font-style: normal; color: #b25b50; font-weight: 650; }
+.takeaway .sep { color: #a8b8c9; }
+</style></head>
+<body><div class="viewport">
+  <div class="tophead">
+    <div>
+      <div class="eyebrow"><img src="../../assets/mark-small.svg" alt="">OPTION C · SINGLE BRAND · UNIFIED POPOVER</div>
+      <h1>单一 LAP 按钮 + 统一弹层：一个图标，两个动作</h1>
+      <p class="lead">顶栏也只有一个 <b>32×32 px 的 LAP 图标</b>；但点击不会直接打开面板，而是展开一个紧凑弹层：首行「打开 Jenkins 构建面板」，下面仍是项目列表与解绑。未绑定用<b>失活 Logo + 虚线框 + ! 角标</b>区分。</p>
+    </div>
+    <div class="verdict"><i></i>最克制 · 接受面板多一次点击时可选</div>
+  </div>
+  
+  <section class="card stage">
+    <div class="topbar-demo">
+    <span class="tb-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+    <span class="brandbtn"><img src="../../assets/mark-small.svg" alt=""><i class="count-badge">1</i></span>
+    <span class="tb-dots"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>
+    <span class="tb-dsh"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></span>
+  </div>
+    <div class="stage-call" style="left:103px; bottom:15px;"><span class="line"></span><span class="num">1</span>唯一入口：LAP 打开 Jenkins 快捷弹层</div>
+    <div class="width-pill"><s>约 268 px</s><span class="arrow">→</span><b>32 px</b><span>· 与旁边图标等大</span></div>
+  </section>
+  <div class="section-head"><h2>交互状态</h2><span>STATES</span><div class="rule"></div></div>
+  <section class="states">
+    <article class="card state">
+      <div class="state-head"><span class="idx">01</span><h3>绑定 · 运行中</h3><span class="sub">BOUND</span></div>
+      <div class="state-stage"><div class="toolbar"><span class="brandbtn"><img src="../../assets/mark-small.svg" alt=""><i class="count-badge">1</i></span></div></div>
+      <div class="state-copy"><strong>绑定态与方案 B 一样只有一个 LAP。</strong>完全融入顶部 icon 行列；运行计数在右上角，空闲时消失。</div>
+    </article>
+    <article class="card state">
+      <div class="state-head"><span class="idx">02</span><h3>悬停 / 聚焦 · 入口提示</h3><span class="sub">HOVER · FOCUS</span></div>
+      <div class="state-stage"><div class="toolbar"><span class="brandbtn focus"><img src="../../assets/mark-small.svg" alt=""><i class="count-badge">1</i><span class="tip"><span class="tt-title">打开 Jenkins 快捷入口</span><span class="tt-meta">当前项目 · Aurora 发布平台-Web</span><span class="tt-status"><i></i>1 个构建正在进行</span></span></span></div></div>
+      <div class="state-copy"><strong>提示文案必须准确：</strong>点击是打开快捷弹层，不是直接进面板；因此 tooltip 不能写“打开面板”，同时展示当前项目与运行状态。</div>
+    </article>
+    <article class="card state">
+      <div class="state-head"><span class="idx">03</span><h3>未绑定 · 纯图标警示态</h3><span class="sub">UNBOUND</span></div>
+      <div class="state-stage"><div class="toolbar"><span class="brandbtn is-unbound"><img src="../../assets/mark-small.svg" alt=""><i class="alert-badge">!</i></span></div></div>
+      <div class="state-copy"><strong>去色 Logo + 虚线红框 + ! 角标</strong>能让人看出“这个入口有问题”。但<em>纯图标读不出“未绑定项目”</em>，只能靠 tooltip 或点开弹层才明确，一眼识别弱于方案 A/B。</div>
+    </article>
+    <article class="card state">
+      <div class="state-head"><span class="idx">04</span><h3>点击 LAP · 统一弹层</h3><span class="sub">POPOVER</span></div>
+      <div class="state-stage"><div class="toolbar"><span class="brandbtn"><img src="../../assets/mark-small.svg" alt=""><i class="count-badge">1</i></span></div>
+        <div class="sheet">
+          <div class="sheet-action"><span class="sa-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg></span><span class="sa-copy"><span class="sa-title">打开 Jenkins 构建面板</span><span class="sa-meta">Aurora 发布平台-Web · 1 个构建正在进行</span></span><span class="sa-key"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v7a4 4 0 0 1-4 4H5"/><path d="m9 12-4 4 4 4"/></svg></span></div>
+          <div class="menu-top"><b>切换项目</b><span>此对话</span></div>
+          <div class="menu-row sel"><span class="dot"></span><span class="nm">Aurora 发布平台-Web</span><span class="meta">主站 · job/main</span><span class="check"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.2 8.4 3 3 6.6-6.8"/></svg></span></div>
+          <div class="menu-row"><span class="dot"></span><span class="nm">Aurora 预览站</span><span class="meta">预发 · job/preview</span></div>
+          <div class="menu-sep"></div>
+          <div class="menu-unlink"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m18.8 13.7 1.9 1.8a4 4 0 0 1-5.7 5.8l-2.2-1.8M5.2 10.3l-1.9-1.8a4 4 0 0 1 5.7-5.8l2.2 1.8M8.5 15.5l7-7"/></svg>解除当前项目绑定</div>
+        </div>
+      </div>
+      <div class="state-copy"><strong>一个图标承载两种动作</strong>，项目切换仍在顶栏下拉的延伸处。代价是面板从一键变两步（点 LAP → 点首行），高频看面板的路径变长。</div>
+    </article>
+  </section>
+  <div class="takeaway"><span class="tk-label">取舍</span><span><b>视觉最克制：</b>一个图标 + 一个统一弹层，顶栏与 DSH 原生按钮完全同构，且不用改面板。<b>代价：</b>面板多一次点击；“打开面板”变成弹层里的动作；未绑定纯图标警示不如文字 CTA 直观。</span></div>
+  
+</div></body></html>

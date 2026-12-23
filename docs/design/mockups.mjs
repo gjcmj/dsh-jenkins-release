@@ -68,7 +68,7 @@ function sidebar(active = 'Jenkins 发布流水线') {
       <div class="brand">${whale(24)}<span class="brand-word">DeepSeek Harness</span></div>
       <div class="new-chat"><span class="plus-box">${icon('plus', 15)}</span><span>新会话</span><span class="shortcut">⌘ K</span></div>
       <div class="side-section-label">工作区</div>
-      <div class="workspace-row">${icon('folder', 15)}<span>default-workspace</span><span class="caret">${icon('chevronDown', 13)}</span></div>
+      <div class="workspace-row">${icon('folder', 15)}<span>aurora-workspace</span><span class="caret">${icon('chevronDown', 13)}</span></div>
       <div class="session-list">
         ${sessions.map(([title, time]) => `<div class="session${title === active ? ' active' : ''}">${icon('message', 15)}<span class="session-title">${title}</span><span class="time">${time}</span></div>`).join('\n        ')}
       </div>
@@ -85,9 +85,9 @@ function chatHeader(badge = false) {
     <header class="chat-header">
       <div class="chat-title">${icon('message', 15)}<span>Jenkins 发布流水线</span></div>
       <div class="chat-tools">
-        <span class="entry-split">
-          <span class="entry-project">${jmark(18)}<span class="entry-name">AI漫剧工作流-Canvas</span>${icon('chevronDown', 12)}</span>
-          <span class="entry-build">${icon('activity', 15)}<span>构建</span>${badge ? '<i class="count">1</i>' : ''}</span>
+        <span class="entry-brand">
+          ${jmark(20)}
+          ${badge ? '<i class="count">1</i>' : ''}
         </span>
         <span class="icon-btn">${icon('search', 16)}</span>
         <span class="icon-btn">${icon('more', 17)}</span>
@@ -138,7 +138,7 @@ function toolSuccessCard() {
         <span class="tool-orb">${icon('check', 18)}</span>
         <div class="tool-main">
           <div class="tool-title-line"><span class="tool-title">Jenkins 发布成功</span><span class="state-chip">SUCCESS</span></div>
-          <div class="tool-sub">AI漫剧工作流-Canvas/main · 构建 #24</div>
+          <div class="tool-sub">aurora-web/main · 构建 #24</div>
         </div>
       </div>
       <div class="tool-meta-row">
@@ -159,7 +159,7 @@ function toolRunningCard() {
         <span class="tool-orb">${spinner(19)}</span>
         <div class="tool-main">
           <div class="tool-title-line"><span class="tool-title">Jenkins 正在发布</span><span class="state-chip">RUNNING</span></div>
-          <div class="tool-sub">AI漫剧工作流-Canvas/main · 构建 #25</div>
+          <div class="tool-sub">aurora-web/main · 构建 #25</div>
         </div>
       </div>
       <div class="tool-meta-row">
@@ -285,7 +285,7 @@ function listContent({ running = false, historyCount = 8 } = {}) {
       </div>
       <div class="job-line">
         <span class="branch-icon">${icon('branch', 15)}</span>
-        <span class="job-name">AI漫剧工作流-Canvas/main</span>
+        <span class="job-name">aurora-web/main</span>
         <span class="connected"><span class="connected-dot"></span>已连接</span>
       </div>
       ${running ? `
@@ -320,7 +320,7 @@ function detailContent() {
         <span class="hero-orb">${icon('check', 23)}</span>
         <div class="hero-main">
           <div class="hero-line"><span class="hero-number">#24</span><span class="status-pill">${icon('check', 11)}<span>成功</span></span></div>
-          <div class="hero-job">AI漫剧工作流-Canvas/main</div>
+          <div class="hero-job">aurora-web/main</div>
         </div>
       </div>
       <div class="detail-badges">
@@ -355,7 +355,7 @@ function detailContent() {
           </div>
           <div class="info-row">
             <span class="info-key">远端地址</span>
-            <span class="info-val url"><span class="url-line">http://jenkins.uc.le.com/job/</span><span class="url-line">AI漫剧工作流-Canvas/job/main/24/</span></span>
+            <span class="info-val url"><span class="url-line">https://ci.aurora.example/job/</span><span class="url-line">aurora-web/job/main/24/</span></span>
             <span class="mini-copy" title="复制远端地址">${icon('copy', 13)}</span>
           </div>
         </div>
@@ -366,7 +366,7 @@ function detailContent() {
       </div>
       <div class="detail-foot">
         <span class="sync"><span class="sync-dot"></span>最后同步 18:07:10</span>
-        <span class="jenkins-link">jenkins.uc.le.com ${icon('external', 12)}</span>
+        <span class="jenkins-link">ci.aurora.example ${icon('external', 12)}</span>
       </div>
     </div>`;
 }

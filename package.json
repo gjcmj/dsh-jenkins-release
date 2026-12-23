@@ -1,6 +1,6 @@
 {
   "name": "dsh-jenkins-release",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "license": "MIT",
   "description": "DeepSeek Harness plugin for Jenkins: trigger and monitor builds, view live and historical builds in the right sidebar, open Jenkins links from conversation cards, tail logs, tag automated builds, and run single-job or two-stage releases.",
   "repository": {
