@@ -1,6 +1,6 @@
 # 发布准备：名称、GitHub 与 awesome-dsh-plugin
 
-> 状态：GitHub 仓库与 npm 包已发布。`v0.11.4` 为文档更新版：在中英文 README 中单列「许可证与声明 / License and notices」章节（MIT、免责声明与 Jenkins 商标声明），代码与 `v0.11.3` 相同；`v0.11.3` 修复空配置占位、未配置完整项目可被选中/抢占工作区、已绑定项目失效后仍停留在已绑定态的问题，并把顶栏菜单与右侧栏空状态的操作改为句内「设置 → Jenkins」按钮，直接打开 DSH 的 Jenkins 设置分区；`v0.11.2` 修复 npm 安装后客户端模块注册 id 仍为本地开发名 `@local/dsh-jenkins` 导致插件页同步报错的问题；`v0.11.1` 未绑定顶栏只保留带 `!` 的红色虚线去色 LAP；`v0.11.0` 补全英文 README、英文工具说明、中文/English 切换与 npm 安装；`v0.10.0` 为 B+C 综合顶栏、双语界面说明、虚构示例数据与 README 配图同步；`v0.9.1` 取消单项目静默绑定；`v0.9.0` 为分体项目胶囊；`v0.8.1` 为设置项展开修复；`v0.8.0` 为初始发布。awesome-dsh-plugin PR **#25532** 已提交。仓库创建于 `2026-12-22T09:56:54Z`；年龄门槛预计在 `2026-12-23T09:56:54Z` 后自动转绿。公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
+> 状态：GitHub 仓库与 npm 包已发布。`v0.11.5` 修复公开包 `cordis.patch.yml` 误用本地开发标识（`id: dsh-jenkins` / `name: '@local/dsh-jenkins'`）导致安装后组合包无法按包名加载的问题，恢复为 `id: dsh-jenkins-release` / `name: 'dsh-jenkins-release'` 并新增身份回归测试；`v0.11.4` 为文档更新版：在中英文 README 中单列「许可证与声明 / License and notices」章节（MIT、免责声明与 Jenkins 商标声明），代码与 `v0.11.3` 相同；`v0.11.3` 修复空配置占位、未配置完整项目可被选中/抢占工作区、已绑定项目失效后仍停留在已绑定态的问题，并把顶栏菜单与右侧栏空状态的操作改为句内「设置 → Jenkins」按钮，直接打开 DSH 的 Jenkins 设置分区；`v0.11.2` 修复 npm 安装后客户端模块注册 id 仍为本地开发名 `@local/dsh-jenkins` 导致插件页同步报错的问题；`v0.11.1` 未绑定顶栏只保留带 `!` 的红色虚线去色 LAP；`v0.11.0` 补全英文 README、英文工具说明、中文/English 切换与 npm 安装；`v0.10.0` 为 B+C 综合顶栏、双语界面说明、虚构示例数据与 README 配图同步；`v0.9.1` 取消单项目静默绑定；`v0.9.0` 为分体项目胶囊；`v0.8.1` 为设置项展开修复；`v0.8.0` 为初始发布。awesome-dsh-plugin PR **#25532** 已提交。仓库创建于 `2026-12-22T09:56:54Z`；年龄门槛预计在 `2026-12-23T09:56:54Z` 后自动转绿。公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
 > 核验时间：2026-12-22（Asia/Shanghai）。
 
 ## 1. 名称决定
@@ -114,6 +114,7 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 - GitHub Release `v0.11.2` — **修复 npm/GitHub 安装后插件页客户端加载失败**：公开副本 `client.js` 的 `__ModuleLoader__.load` 注册 id 改为与 npm 包名一致的 `dsh-jenkins-release`（此前误留本地开发副本的 `@local/dsh-jenkins`），侧栏 tab id 同步改为 `dsh-jenkins-release/builds`；新增回归测试要求客户端注册 id、tab id 必须与 `package.json` 的 `name` 一致。测试 60/60 通过；发布 `dsh-jenkins-release@0.11.2`。
 - GitHub Release `v0.11.3` — **修复空配置占位与绑定失效**：空连接/项目不再投影默认条目；未配置完整的项目不可绑定，也不能抢占工作区匹配；已绑定项目被删除或变为不完整时清除旧绑定并回到红色未绑定警示态；顶栏项目菜单与右侧栏空状态改为句内轻量「设置 → Jenkins」按钮，点击直接打开 DSH 的 Jenkins 配置分区。测试 63/63 通过；发布 `dsh-jenkins-release@0.11.3`。
 - GitHub Release `v0.11.4` — **文档更新**：中英文 README 末尾新增独立「许可证与声明 / License and notices」章节，说明 MIT License、Copyright © 2026 gjcmj、按“原样”提供免责声明及非官方社区插件/Jenkins 商标声明；「安全与边界」继续独立保留，覆盖凭据、权限、重定向与日志等行为边界。代码与 `v0.11.3` 相同，测试 63/63 通过；发布 `dsh-jenkins-release@0.11.4`。
+- GitHub Release `v0.11.5` — **修复公开包组合包标识回归**：`v0.11.3` / `v0.11.4` 的公开副本 `cordis.patch.yml` 误写为本地开发标识 `id: dsh-jenkins` / `name: '@local/dsh-jenkins'`，安装后组合包无法按包名注册与加载；现恢复为 `id: dsh-jenkins-release` / `name: 'dsh-jenkins-release'`，并新增测试要求 bundle patch 的模块名与 `package.json.name` 一致、默认 schema v2 为空。测试 64/64 通过；发布 `dsh-jenkins-release@0.11.5`。README 同时补充 pnpm `minimumReleaseAge` 观察期导致安装旧版时的精确版本安装提示。
 
 ## 6. 需要所有者确认
 

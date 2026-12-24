@@ -62,6 +62,8 @@ The package is published as `dsh-jenkins-release`. DSH uses your configured npm 
 dsh plugin add dsh-jenkins-release
 ```
 
+If the Plugins page shows a newer version but the installed version stays older, DSH's pnpm supply-chain policy (`minimumReleaseAge`) is holding back a recent release. Follow the install-result hint: remove the older version, then install an exact version such as `dsh-jenkins-release@0.11.5`.
+
 ### From GitHub
 
 ```sh

@@ -54,6 +54,19 @@ test('client dictionaries are complete and every error code resolves to a locali
   }
 });
 
+test('bundle patch registers the package identity and ships empty schema v2 defaults', () => {
+  const patch = readFileSync(new URL('../cordis.patch.yml', import.meta.url), 'utf8');
+  assert.match(patch, /schemaVersion:\s*2/);
+  assert.match(patch, /connections:\s*\[\]/);
+  assert.match(patch, /targets:\s*\[\]/);
+  const rowId = patch.match(/^\s+- id:\s*(\S+)\s*$/m)?.[1];
+  const moduleName = patch.match(/^\s+name:\s+['"]?([^'"\n]+)['"]?\s*$/m)?.[1];
+  assert.equal(moduleName, packageName, 'bundle patch module name must equal package.json name');
+  if (!packageName.startsWith('@')) {
+    assert.equal(rowId, packageName, 'unscoped public package must use its package name as bundle row id');
+  }
+});
+
 test('UI follows the host locale through complete zh/en dictionaries and bilingual plugin metadata', () => {
   assert.match(source, /ctx\.effect\(\(\) => ctx\.locale\.register\(NS, \{ zh, en \}\), 'dsh-jenkins: dictionaries'\)/);
   assert.match(source, /const t = ctx\.locale\.bind\(NS\)/);

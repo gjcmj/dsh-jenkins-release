@@ -1,6 +1,6 @@
 - insert:
-    - id: dsh-jenkins
-      name: '@local/dsh-jenkins'
+    - id: dsh-jenkins-release
+      name: 'dsh-jenkins-release'
       config:
         baseUrl: ''
         username: ''
