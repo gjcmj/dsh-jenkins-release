@@ -89,7 +89,7 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 4. ~~fork `awesome-dsh-plugin/awesome-dsh-plugin`，在 `data/plugins/` 新增上述 YAML；提 PR~~（已完成：`gjcmj:add-plugin-gjcmj-dsh-jenkins-release` → PR [#25532](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/25532)，提交 `18e70a5`，仅新增一个文件 8 行）。PR 的 `PR check` 在创建后处于 queued；仓库年龄门槛需等满 24 小时，指南说明该检查会自动重跑，无需空提交。
 5. 后续：PR 自动检查通过并人工核对后，README/站点自动生成；无需手改生成 README，也不需要再次投稿。
 6. ~~发布 npm~~（已完成：所有者登录后由账号 `kylinj` 发布 `dsh-jenkins-release@0.11.0` 到 npm 官方 registry；DSH 本机默认 registry 是腾讯云只读镜像，正在/随后同步。npm 发布不能直接发到只读镜像，必须先发官方再等镜像同步）。
-7. ~~给 GitHub Release 附版本无关预构建 `.tgz`，YAML `tarball` 指向 `releases/latest/download/...tgz`~~（已完成：Release `v0.8.0`、`v0.8.1`、`v0.9.0`、`v0.9.1`、`v0.10.0`、`v0.11.0`–`v0.11.5` 与 `v0.11.6` 均附两个 tarball 与 `SHA256SUMS.txt`；`latest` 解析到 `v0.11.6`）。
+7. ~~给 GitHub Release 附版本无关预构建 `.tgz`，YAML `tarball` 指向 `releases/latest/download/...tgz`~~（历史流程：Release `v0.8.0`、`v0.8.1`、`v0.9.0`、`v0.9.1`、`v0.10.0`、`v0.11.0`–`v0.11.5` 与 `v0.11.6` 均附两个 tarball 与 `SHA256SUMS.txt`；`latest` 解析到 `v0.11.6`。自 0.11.6 起 PR #25532 市场条目优先 npm 安装、不再声明 `tarball`，Release 附件继续保留供手动/离线安装）。
 
 ## 5. 发布资产清单
 
@@ -101,7 +101,7 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 - `icon.svg` — 插件管理器实际加载的透明图标（coral LAP）。
 - `screenshots.json` — 市场截图清单（6 张，相对路径）。
 - `docs/design/*.png` — 高保真界面预览，已统一珊瑚版 LAP、单 LAP 顶栏与设置导航；示例数据全部为虚构（Aurora / Nimbus，域名使用保留的 `.example`），已移除真实域名与真实项目名。完整 `docs/design/`（生成脚本、HTML/CSS、历史提案）保留在 GitHub 仓库，供追溯与重生成。
-- `docs/market/gjcmj__dsh-jenkins-release.yml` — 市场条目草稿，含 `icon` 与 `tarball`。
+- `docs/market/gjcmj__dsh-jenkins-release.yml` — 市场条目镜像，含 `icon`，与上游 PR #25532 最新版一致：优先从已发布的 npm 包安装，不再声明 `tarball`；GitHub Release 附件仍保留供手动/离线安装。
 - npm 发布包边界 — `package.json` 的 `files` 改为显式白名单：npm tarball 仅包含运行文件、README、`docs/GUIDE.md`、`screenshots.json`、`assets/` 与 README/市场实际引用的 6 张设计 PNG（`01`、`02`、`03`、`05`、`06`、`08`）；`docs/PUBLISHING.md`、`docs/market/` 及其余设计稿不进 npm 包。GitHub 源码仓库不受影响。
 - `.gitignore` — 忽略 node_modules、tgz 与 .DS_Store。
 - `dsh-jenkins-release/` — 唯一源码、git 仓库与 npm 发布目录（含以上全部文件与公开元数据）。
