@@ -243,9 +243,41 @@ test('header entry is one LAP brand button: icon-only unbound warning and one un
   assert.match(menuBlock, /className: 'dsh-jk-unlink-button'/);
   assert.match(source, /\.dsh-jk-quick-action \{ display: flex; align-items: center; gap: 9px; width: 100%;/);
   assert.match(source, /\.dsh-jk-quick-action-title \{[^}]*color: color-mix\(in srgb, var\(--dsw-alias-state-business-primary\) 72%, var\(--dsw-alias-label-primary\)\);/);
+  assert.match(menuBlock, /const configuredTargetCount = targets\.filter\(\(item\) => item\.configured === true\)\.length;/);
+  assert.match(menuBlock, /const selectable = item\.configured === true;/);
+  assert.match(menuBlock, /disabled: pending !== null \|\| !selectable,/);
+  assert.match(menuBlock, /if \(!selectable\) metaParts\.push\(t\('uiTargetMenuNoMeta'\)\);/);
+  assert.match(menuBlock, /configuredTargetCount === 0\s+\? h\('div', \{ className: 'dsh-jk-menu-empty-inline' \},/);
+  assert.match(menuBlock, /h\('span', null, t\('uiSetupInlineLead'\)\)/);
+  assert.match(menuBlock, /className: 'dsh-jk-inline-settings'/);
+  assert.match(menuBlock, /h\('span', null, t\('uiSetupInlineAction'\)\)/);
+  assert.match(menuBlock, /h\('span', null, t\('uiSetupInlineAfter'\)\)\)/);
+  assert.match(menuBlock, /onClick: \(\) => \{ closeMenu\(false\); openPluginSettings\?\.\(\); \}/);
+  assert.doesNotMatch(menuBlock, /dsh-jk-btn|dsh-jk-menu-settings/);
 
   // Bound menu focuses the primary panel action first; unbound focuses the project list.
   assert.match(header, /const initial = target !== null\s+\? menu\.querySelector\('\.dsh-jk-quick-action'\)/);
+  assert.match(header, /menu\.querySelector\('\.dsh-jk-menu-item:not\(:disabled\)'\) \?\? menu\.querySelector\('\.dsh-jk-inline-settings'\)/);
+
+  // The setup entry opens Settings → Jenkins directly through the settings shell store; plugin details stay as fallback.
+  assert.match(source, /const JENKINS_PACKAGE_NAME = JENKINS_TAB_ID\.slice\(0, -'\/builds'\.length\);/);
+  assert.match(source, /ctx\.slots\.entries\('sidebar\.settings'\)\s+\.find\(\(entry\) => entry\?\.store !== undefined && typeof entry\.store\.create === 'function'\);/);
+  assert.match(source, /settings\.actions\.openSection\('jenkins'\);/);
+  assert.match(source, /const navigation = ctx\.get\('pluginNavigation'\);\s+if \(navigation !== undefined && navigation !== null\) navigation\.openBundle\(JENKINS_PACKAGE_NAME\);/);
+  assert.match(source, /inject: \(sessionId\) => \(\{\s+t, activity: activityFor\(sessionId\),\s+openJenkins: \(target\) => openForSession\(sessionId, target\),\s+openPluginSettings,/);
+
+  // Right-panel chooser: incomplete targets are disabled; empty setup uses the same inline sentence action.
+  assert.match(source, /const configuredTargets = targets\.filter\(\(item\) => item\.configured === true\);\s+if \(configuredTargets\.length === 0\)/);
+  assert.match(source, /disabled: busy !== null \|\| item\.configured !== true,/);
+  assert.match(source, /function inlineSettingsButton\(\)/);
+  assert.match(source, /function renderSetupInlineEmpty\(\)/);
+  assert.match(source, /className: 'dsh-jk-inline-settings',\s+'aria-label': t\('uiConfigureJenkinsAria'\),\s+onClick: \(\) => \{ openPluginSettings\?\.\(\); \}/);
+  assert.match(source, /h\('span', null, t\('uiSetupInlineLead'\)\), inlineSettingsButton\(\), h\('span', null, t\('uiSetupInlineAfter'\)\)\)/);
+  assert.match(source, /return h\('div', \{ className: 'dsh-jk-empty dsh-jk-empty-setup' \},/);
+  assert.match(source, /className: 'dsh-jk-empty dsh-jk-empty-setup'/);
+  assert.match(source, /renderSetupInlineEmpty\(\)/);
+  assert.doesNotMatch(source, /function configureAction\(\)/);
+  assert.match(source, /inject: \(sessionId\) => \(\{ t, activity: activityFor\(sessionId\), focusRequests, openPluginSettings \}\),/);
 
   const zh = objectLiteralAfter('const zh = ');
   const en = objectLiteralAfter('const en = ');
@@ -259,6 +291,16 @@ test('header entry is one LAP brand button: icon-only unbound warning and one un
   assert.match(en.uiTargetTooltipProject, /\{name\}/);
   assert.equal(typeof zh.uiTargetTooltipUnbound, 'string');
   assert.equal(typeof en.uiTargetTooltipUnbound, 'string');
+  assert.equal(zh.uiSetupInlineLead, '尚未配置 Jenkins 项目。请先在');
+  assert.equal(zh.uiSetupInlineAction, '设置 → Jenkins');
+  assert.equal(zh.uiSetupInlineAfter, '中添加连接和项目。');
+  assert.equal(en.uiSetupInlineLead, 'No Jenkins project yet. Add a connection and project in');
+  assert.equal(en.uiSetupInlineAction, 'Settings → Jenkins');
+  assert.equal(en.uiSetupInlineAfter, '.');
+  assert.equal(zh.uiConfigureJenkinsAria, '打开设置中的 Jenkins 配置页');
+  assert.equal(en.uiConfigureJenkinsAria, 'Open Jenkins settings');
+  assert.equal(zh.errTargetNotConfigured, '选择的 Jenkins 项目尚未配置完整，请先在「设置 → Jenkins」中补充连接与 Job。');
+  assert.equal(en.errTargetNotConfigured, 'The selected Jenkins project is not fully configured. Complete its connection and job in Settings → Jenkins first.');
   assert.match(zh.uiTargetBuildActiveStatus, /\{count\}/);
   assert.match(en.uiTargetBuildActiveStatus, /\{count\}/);
 });

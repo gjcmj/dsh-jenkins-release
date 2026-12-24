@@ -91,6 +91,7 @@ window.__ModuleLoader__.load({
       errActivityStore: '未能保存 Jenkins 构建活动记录，请稍后重试。',
       errTargetRequired: '当前对话还没有选择 Jenkins 项目，请先在顶栏 Jenkins 入口旁选择项目。',
       errNoTargets: '尚未配置 Jenkins 项目，请先在「设置 → Jenkins」中添加连接和项目。',
+      errTargetNotConfigured: '选择的 Jenkins 项目尚未配置完整，请先在「设置 → Jenkins」中补充连接与 Job。',
       errTargetNotFound: '选择的 Jenkins 项目不存在，可能已被删除。',
       errJobTargetMismatch: '这个 Job 属于另一个 Jenkins 项目，当前对话不能直接操作它；请切换项目或新开对话。',
       errConnectionNotFound: '选择的 Jenkins 连接不存在，可能已被删除。',
@@ -212,15 +213,16 @@ window.__ModuleLoader__.load({
       uiTargetHeaderUnbound: 'Jenkins · 选择项目',
       uiChooseTargetTitle: '选择 Jenkins 项目',
       uiChooseTargetBody: '当前对话尚未确定使用哪个 Jenkins 项目。选择后，构建、发布、日志和右侧栏都会使用该项目；以后只能在顶栏显式切换。',
-      uiChooseTargetEmptyTitle: '尚未配置项目',
-      uiChooseTargetEmptyBody: '请先在「设置 → Jenkins」中添加连接和项目。',
-      uiChooseTargetIncomplete: '连接尚未配置完整',
+      uiSetupInlineLead: '尚未配置 Jenkins 项目。请先在',
+      uiSetupInlineAction: '设置 → Jenkins',
+      uiSetupInlineAfter: '中添加连接和项目。',
+      uiChooseTargetIncomplete: '项目尚未配置完整',
       uiChooseTargetSwitchHint: '切换只影响当前对话后续的操作，不会改变历史记录。',
       uiTargetBindingFailed: '无法选择 Jenkins 项目：',
       uiTargetSwitching: '正在切换项目…',
       uiTargetMenuTitle: 'Jenkins 项目',
       uiTargetMenuContext: '当前对话',
-      uiTargetMenuEmpty: '尚未配置 Jenkins 项目。请先在「设置 → Jenkins」中添加连接和项目。',
+      uiConfigureJenkinsAria: '打开设置中的 Jenkins 配置页',
       uiTargetMenuNoMeta: '项目尚未配置完整',
       uiTargetUnlinkTitle: '解除此对话的关联',
       uiTargetUnlinkNote: '仅影响当前对话，不会删除项目配置。',
@@ -355,6 +357,7 @@ window.__ModuleLoader__.load({
       errActivityStore: 'Could not save the Jenkins build activity record. Try again shortly.',
       errTargetRequired: 'This conversation has no Jenkins project selected. Choose one beside the header Jenkins entry first.',
       errNoTargets: 'No Jenkins projects are configured. Add a connection and a project in Settings → Jenkins first.',
+      errTargetNotConfigured: 'The selected Jenkins project is not fully configured. Complete its connection and job in Settings → Jenkins first.',
       errTargetNotFound: 'The selected Jenkins project no longer exists.',
       errJobTargetMismatch: 'This job belongs to another Jenkins project. Switch projects or start a new conversation instead.',
       errConnectionNotFound: 'The selected Jenkins connection no longer exists.',
@@ -476,15 +479,16 @@ window.__ModuleLoader__.load({
       uiTargetHeaderUnbound: 'Jenkins · Choose project',
       uiChooseTargetTitle: 'Choose a Jenkins project',
       uiChooseTargetBody: 'This conversation has no Jenkins project selected. Builds, releases, logs and the sidebar will use the selected project. You can later change it only explicitly from the header.',
-      uiChooseTargetEmptyTitle: 'No projects configured',
-      uiChooseTargetEmptyBody: 'Add a connection and a project in Settings → Jenkins first.',
-      uiChooseTargetIncomplete: 'Connection is incomplete',
+      uiSetupInlineLead: 'No Jenkins project yet. Add a connection and project in',
+      uiSetupInlineAction: 'Settings → Jenkins',
+      uiSetupInlineAfter: '.',
+      uiChooseTargetIncomplete: 'Project is not fully configured',
       uiChooseTargetSwitchHint: 'Switching only affects later actions in this conversation; history is unchanged.',
       uiTargetBindingFailed: 'Could not select the Jenkins project: ',
       uiTargetSwitching: 'Switching project…',
       uiTargetMenuTitle: 'Jenkins projects',
       uiTargetMenuContext: 'This conversation',
-      uiTargetMenuEmpty: 'No Jenkins projects configured. Add a connection and a project in Settings → Jenkins first.',
+      uiConfigureJenkinsAria: 'Open Jenkins settings',
       uiTargetMenuNoMeta: 'Project is incomplete',
       uiTargetUnlinkTitle: 'Unlink this conversation',
       uiTargetUnlinkNote: 'Only this conversation changes; project settings stay intact.',
@@ -677,7 +681,7 @@ window.__ModuleLoader__.load({
 .dsh-jk-brand-button:disabled { cursor: default; opacity: 0.65; }
 .dsh-jk-brand-button > .dsh-jk-count { position: absolute; top: -6px; right: -6px; border: 2px solid var(--dsw-alias-bg-layer-1); }
 .dsh-jk-alert { position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex: none; border: 2px solid var(--dsw-alias-bg-layer-1); border-radius: 999px; background: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-label-on-color); font-size: 11px; line-height: 1; font-weight: 700; font-style: normal; pointer-events: none; }
-.dsh-jk-brand-button:focus-visible, .dsh-jk-quick-action:focus-visible, .dsh-jk-menu-item:focus-visible, .dsh-jk-unlink-button:focus-visible, .dsh-jk-unbind-btn:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
+.dsh-jk-brand-button:focus-visible, .dsh-jk-quick-action:focus-visible, .dsh-jk-menu-item:focus-visible, .dsh-jk-inline-settings:focus-visible, .dsh-jk-unlink-button:focus-visible, .dsh-jk-unbind-btn:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
 .dsh-jk-brand-button.is-unbound:focus-visible { outline-color: var(--dsw-alias-state-error-primary); }
 .dsh-jk-tab-mark { width: 16px; height: 16px; }
 .dsh-jk-brand-tooltip { position: absolute; top: calc(100% + 11px); left: 50%; z-index: 1100; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: max-content; max-width: min(320px, calc(100vw - 24px)); padding: 9px 11px 10px; border-radius: 10px; background: var(--dsw-alias-label-primary); color: var(--dsw-alias-bg-layer-1); box-shadow: 0 12px 26px color-mix(in srgb, var(--dsw-alias-label-primary) 24%, transparent), 0 0 0 1px color-mix(in srgb, var(--dsw-alias-bg-layer-1) 8%, transparent); text-align: left; overflow-wrap: anywhere; pointer-events: none; opacity: 0; visibility: hidden; transform: translateX(-50%) translateY(-2px); transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease; }
@@ -709,7 +713,11 @@ window.__ModuleLoader__.load({
 .dsh-jk-menu-name { color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 600; line-height: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dsh-jk-menu-meta { color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dsh-jk-menu-check { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-label-primary-foreground); }
-.dsh-jk-menu-empty { margin: 0; padding: 10px 10px 15px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.65; }
+.dsh-jk-menu-empty-inline { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; row-gap: 4px; padding: 7px 10px 12px; color: var(--dsw-alias-label-secondary); font-size: 12.5px; line-height: 1.75; }
+.dsh-jk-inline-settings { display: inline-flex; align-items: center; gap: 4px; height: 25px; flex: none; padding: 0 7px; border: 1px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 24%, var(--dsw-alias-border-l2)); border-radius: 7px; background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 82%, var(--dsw-alias-label-primary)); font: inherit; font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; }
+.dsh-jk-inline-settings:hover { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 13%, var(--dsw-alias-bg-layer-1)); border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 34%, var(--dsw-alias-border-l2)); }
+.dsh-jk-inline-settings .icon { width: 13px; height: 13px; flex: none; }
+.dsh-jk-inline-arrow { opacity: 0.72; }
 .dsh-jk-menu-error { margin: 4px 8px 6px; padding: 7px 8px; border-radius: 8px; background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, var(--dsw-alias-bg-layer-1)); color: var(--dsw-alias-state-error-primary); font-size: 11.5px; line-height: 1.55; }
 .dsh-jk-menu-foot { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--dsw-alias-border-l2); }
 .dsh-jk-unlink-button { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 9px 10px 8px; border: 0; border-radius: 10px; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; text-align: left; cursor: pointer; }
@@ -825,6 +833,9 @@ window.__ModuleLoader__.load({
 .dsh-jk-empty-icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--dsw-alias-border-l2); border-radius: 14px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-tertiary); }
 .dsh-jk-empty-title { margin: 2px 0 0; color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 20px; font-weight: 600; }
 .dsh-jk-empty-text { margin: 0; max-width: 270px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.65; }
+.dsh-jk-empty-setup { gap: 9px; padding-top: 42px; }
+.dsh-jk-empty-sentence { margin: 0; max-width: 300px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; color: var(--dsw-alias-label-secondary); font-size: 12.5px; line-height: 1.8; text-align: center; }
+.dsh-jk-empty-sentence .dsh-jk-inline-settings { height: 26px; font-size: 12.5px; }
 .dsh-jk-skeleton { display: flex; flex-direction: column; gap: 8px; margin-top: 21px; }
 .dsh-jk-skeleton-row { height: 64px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 13px; background: linear-gradient(100deg, var(--dsw-alias-bg-layer-1) 20%, var(--dsw-alias-bg-layer-2) 40%, var(--dsw-alias-bg-layer-1) 60%); background-size: 220% 100%; animation: dsh-jk-shimmer 1.6s linear infinite; }
 .dsh-jk-skeleton-row.is-short { height: 38px; width: 58%; }
@@ -1050,6 +1061,7 @@ window.__ModuleLoader__.load({
       JENKINS_TARGET_REQUIRED: 'errTargetRequired',
       JENKINS_NO_TARGETS: 'errNoTargets',
       JENKINS_TARGET_NOT_FOUND: 'errTargetNotFound',
+      JENKINS_TARGET_NOT_CONFIGURED: 'errTargetNotConfigured',
       JENKINS_JOB_TARGET_MISMATCH: 'errJobTargetMismatch',
       JENKINS_CONNECTION_NOT_FOUND: 'errConnectionNotFound',
       JENKINS_BINDING_STORE_FAILED: 'errBindingStoreFailed',
@@ -1759,6 +1771,7 @@ window.__ModuleLoader__.load({
     }
 
     const JENKINS_TAB_ID = 'dsh-jenkins-release/builds';
+    const JENKINS_PACKAGE_NAME = JENKINS_TAB_ID.slice(0, -'/builds'.length);
     const JENKINS_TAB_KIND = 'dshJenkinsBuilds';
     const JENKINS_CHAT_KIND = 'dsh-jenkins-card';
     const JENKINS_CHAT_TOOLS = new Set(['jenkins_build', 'jenkins_release']);
@@ -2236,6 +2249,7 @@ window.__ModuleLoader__.load({
       trash: [['path', { d: 'M3 6h18' }], ['path', { d: 'M8 6V4h8v2' }], ['path', { d: 'm19 6-1 14H6L5 6' }], ['path', { d: 'M10 11v5' }], ['path', { d: 'M14 11v5' }]],
       plug: [['path', { d: 'M12 22v-5' }], ['path', { d: 'M9 8V2' }], ['path', { d: 'M15 8V2' }], ['path', { d: 'M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z' }]],
       server: [['rect', { x: 3, y: 4, width: 18, height: 7, rx: 2 }], ['rect', { x: 3, y: 13, width: 18, height: 7, rx: 2 }], ['path', { d: 'M7 7.5h.01' }], ['path', { d: 'M7 16.5h.01' }], ['path', { d: 'M11 7.5h6' }], ['path', { d: 'M11 16.5h6' }]],
+      sliders: [['path', { d: 'M4 21v-7' }], ['path', { d: 'M4 10V3' }], ['path', { d: 'M12 21v-9' }], ['path', { d: 'M12 8V3' }], ['path', { d: 'M20 21v-5' }], ['path', { d: 'M20 12V3' }], ['path', { d: 'M1 14h6' }], ['path', { d: 'M9 8h6' }], ['path', { d: 'M17 16h6' }]],
     };
 
     function JkIcon(props) {
@@ -2323,7 +2337,7 @@ window.__ModuleLoader__.load({
     }
 
     function JenkinsHeaderEntry(props) {
-      const { t, activity, openJenkins } = props;
+      const { t, activity, openJenkins, openPluginSettings } = props;
       const snapshot = useStore(activity);
       const active = Number.isFinite(snapshot.activeCount) ? snapshot.activeCount : 0;
       const targets = Array.isArray(snapshot.targets) ? snapshot.targets : [];
@@ -2347,8 +2361,8 @@ window.__ModuleLoader__.load({
         const menu = menuRef.current;
         if (menu === null) return undefined;
         const initial = target !== null
-          ? menu.querySelector('.dsh-jk-quick-action') ?? menu.querySelector('.dsh-jk-menu-item.is-selected') ?? menu.querySelector('.dsh-jk-menu-item')
-          : menu.querySelector('.dsh-jk-menu-item.is-selected') ?? menu.querySelector('.dsh-jk-menu-item');
+          ? menu.querySelector('.dsh-jk-quick-action') ?? menu.querySelector('.dsh-jk-menu-item.is-selected') ?? menu.querySelector('.dsh-jk-menu-item:not(:disabled)')
+          : menu.querySelector('.dsh-jk-menu-item.is-selected') ?? menu.querySelector('.dsh-jk-menu-item:not(:disabled)') ?? menu.querySelector('.dsh-jk-inline-settings');
         if (initial !== null && typeof initial.focus === 'function') initial.focus();
         return undefined;
       }, [menuOpen]);
@@ -2412,7 +2426,7 @@ window.__ModuleLoader__.load({
           await activity.bindTarget(targetId);
           closeMenu(true);
         } catch (error) {
-          setActionError(t('uiTargetBindingFailed') + (error && typeof error.message === 'string' ? error.message : String(error)));
+          setActionError(t('uiTargetBindingFailed') + friendlyError(error, t));
         } finally {
           setPending(null);
         }
@@ -2468,15 +2482,18 @@ window.__ModuleLoader__.load({
           h('span', { className: 'dsh-jk-quick-action-meta' },
             active > 0 ? `${target.name} · ${t('uiTargetBuildActiveStatus', { count: activeLabel })}` : target.name)),
         h('span', { className: 'dsh-jk-quick-action-key', 'aria-hidden': true }, '↵'));
+        const configuredTargetCount = targets.filter((item) => item.configured === true).length;
         const items = targets.map((item) => {
           const selected = target !== null && target.id === item.id;
+          const selectable = item.configured === true;
           const metaParts = [];
           if (typeof item.connectionName === 'string' && item.connectionName.trim() !== '') metaParts.push(item.connectionName.trim());
           if (typeof item.buildJob === 'string' && item.buildJob.trim() !== '') metaParts.push(item.buildJob.trim());
-          const meta = metaParts.join(' · ') || (item.configured === false ? t('uiTargetMenuNoMeta') : '');
+          if (!selectable) metaParts.push(t('uiTargetMenuNoMeta'));
+          const meta = metaParts.join(' · ');
           return h('button', {
             key: item.id, type: 'button', role: 'menuitemradio', 'aria-checked': selected,
-            className: `dsh-jk-menu-item${selected ? ' is-selected' : ''}`, disabled: pending !== null,
+            className: `dsh-jk-menu-item${selected ? ' is-selected' : ''}`, disabled: pending !== null || !selectable,
             onClick: () => { void chooseTarget(item.id); },
           },
           h('span', { className: 'dsh-jk-menu-copy' },
@@ -2517,8 +2534,16 @@ window.__ModuleLoader__.load({
           h('span', { className: 'dsh-jk-menu-title' }, target === null ? t('uiTargetMenuTitle') : t('uiTargetMenuSwitchTitle')),
           h('span', { className: 'dsh-jk-menu-context' }, t('uiTargetMenuContext'))),
         actionError === null ? null : h('div', { className: 'dsh-jk-menu-error', role: 'alert' }, actionError),
-        targets.length === 0
-          ? h('p', { className: 'dsh-jk-menu-empty' }, t('uiTargetMenuEmpty'))
+        configuredTargetCount === 0
+          ? h('div', { className: 'dsh-jk-menu-empty-inline' },
+            h('span', null, t('uiSetupInlineLead')),
+            h('button', {
+              type: 'button', role: 'menuitem', className: 'dsh-jk-inline-settings',
+              'aria-label': t('uiConfigureJenkinsAria'),
+              onClick: () => { closeMenu(false); openPluginSettings?.(); },
+            }, h(JkIcon, { name: 'sliders', size: 13 }), h('span', null, t('uiSetupInlineAction')),
+            h(JkIcon, { name: 'chevronRight', size: 12, className: 'dsh-jk-inline-arrow' })),
+            h('span', null, t('uiSetupInlineAfter')))
           : h('div', { className: 'dsh-jk-menu-list' }, items),
         confirmation === null ? footer : null,
         confirmation);
@@ -2921,7 +2946,7 @@ window.__ModuleLoader__.load({
     }
 
     function JenkinsBuildTab(props) {
-      const { t, activity, focusRequests, useTabInfo, sessionId } = props;
+      const { t, activity, focusRequests, useTabInfo, sessionId, openPluginSettings } = props;
       const tab = useTabInfo().tab;
       const snapshot = useStore(activity);
       const focusRequest = useStore(focusRequests);
@@ -3128,6 +3153,22 @@ window.__ModuleLoader__.load({
           [0, 1, 2, 3].map((index) => h('div', { key: index, className: 'dsh-jk-skeleton-row' })));
       }
 
+      function inlineSettingsButton() {
+        return h('button', {
+          type: 'button', className: 'dsh-jk-inline-settings',
+          'aria-label': t('uiConfigureJenkinsAria'),
+          onClick: () => { openPluginSettings?.(); },
+        }, h(JkIcon, { name: 'sliders', size: 13 }), h('span', null, t('uiSetupInlineAction')),
+        h(JkIcon, { name: 'chevronRight', size: 12, className: 'dsh-jk-inline-arrow' }));
+      }
+
+      function renderSetupInlineEmpty() {
+        return h('div', { className: 'dsh-jk-empty dsh-jk-empty-setup' },
+          h('span', { className: 'dsh-jk-empty-icon' }, h(JenkinsMark, { size: 28 })),
+          h('p', { className: 'dsh-jk-empty-sentence' },
+            h('span', null, t('uiSetupInlineLead')), inlineSettingsButton(), h('span', null, t('uiSetupInlineAfter'))));
+      }
+
       function renderEmpty(title, body) {
         return h('div', { className: 'dsh-jk-empty' },
           h('span', { className: 'dsh-jk-empty-icon' }, h(JenkinsMark, { size: 28 })),
@@ -3137,9 +3178,10 @@ window.__ModuleLoader__.load({
 
       function renderTargetChooser() {
         const targets = Array.isArray(snapshot.targets) ? snapshot.targets : [];
-        if (targets.length === 0) {
+        const configuredTargets = targets.filter((item) => item.configured === true);
+        if (configuredTargets.length === 0) {
           return h('div', { className: 'dsh-jk-scroll' },
-            renderEmpty(t('uiChooseTargetEmptyTitle'), t('uiChooseTargetEmptyBody')));
+            renderSetupInlineEmpty());
         }
         return h('div', { className: 'dsh-jk-scroll' },
           snapshot.localError === null ? null : renderBanner(snapshot.localError, () => activity.pollLocal()),
@@ -3151,7 +3193,7 @@ window.__ModuleLoader__.load({
               snapshot.targetDetached === true ? t('uiTargetDetachedViewBody') : t('uiChooseTargetBody')),
             h('div', { className: 'dsh-jk-target-list', role: 'group', 'aria-label': t('uiTargetSelectAria') },
               targets.map((item) => h('button', {
-                key: item.id, type: 'button', className: 'dsh-jk-target-option', disabled: busy !== null,
+                key: item.id, type: 'button', className: 'dsh-jk-target-option', disabled: busy !== null || item.configured !== true,
                 onClick: () => { void chooseTarget(item.id); },
               },
               h(JenkinsMark, { size: 18 }),
@@ -3340,7 +3382,7 @@ window.__ModuleLoader__.load({
         }
         if (!snapshot.configured && snapshot.localError === null) {
           return h('div', { className: 'dsh-jk-panel' }, head, h('div', { className: 'dsh-jk-scroll' },
-            renderEmpty(t('uiSetupTitle'), t('uiSetupBody'))));
+            renderSetupInlineEmpty()));
         }
         const syncFailure = jobData?.sync?.ok === false ? jobData.sync.error : null;
         const error = snapshot.localError ?? syncFailure;
@@ -3408,6 +3450,21 @@ window.__ModuleLoader__.load({
         return () => { style.remove(); };
       }, 'dsh-jenkins: styles');
       const t = ctx.locale.bind(NS);
+      const openPluginSettings = () => {
+        try {
+          const settingsEntry = ctx.slots.entries('sidebar.settings')
+            .find((entry) => entry?.store !== undefined && typeof entry.store.create === 'function');
+          const settings = settingsEntry?.store?.create?.();
+          if (settings !== undefined && settings !== null && typeof settings.actions?.openSection === 'function') {
+            settings.actions.openSection('jenkins');
+            return;
+          }
+        } catch {
+          // Fall through to the plugin details page if the settings shell is unavailable.
+        }
+        const navigation = ctx.get('pluginNavigation');
+        if (navigation !== undefined && navigation !== null) navigation.openBundle(JENKINS_PACKAGE_NAME);
+      };
       const activityStores = new Map();
       function activityFor(sessionId) {
         const key = typeof sessionId === 'string' ? sessionId : '';
@@ -3460,7 +3517,7 @@ window.__ModuleLoader__.load({
         name: 'sidebar.right.pane.tab',
         key: JENKINS_TAB_ID,
         locale: NS,
-        inject: (sessionId) => ({ t, activity: activityFor(sessionId), focusRequests }),
+        inject: (sessionId) => ({ t, activity: activityFor(sessionId), focusRequests, openPluginSettings }),
       }, JenkinsBuildTab));
 
       ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
@@ -3478,6 +3535,7 @@ window.__ModuleLoader__.load({
         inject: (sessionId) => ({
           t, activity: activityFor(sessionId),
           openJenkins: (target) => openForSession(sessionId, target),
+          openPluginSettings,
         }),
       }, JenkinsHeaderEntry));
 

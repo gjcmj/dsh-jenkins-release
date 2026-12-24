@@ -38,6 +38,8 @@ Queued and running builds refresh in real time. The top-bar LAP entry shows the 
 
 Every new conversation explicitly selects its project from the top bar — even when only one project is configured, the plugin never silently binds it. Click the top-bar LAP button to open the unified quick menu: the first row opens the Jenkins build panel directly, and the section below switches the project for this conversation or removes only this conversation's binding without deleting project configuration or affecting other conversations.
 
+On a fresh install, or when both connections and projects are empty, the plugin does not invent placeholder “default connection/project” entries; only fully configured projects can be selected. The empty state puts the action inside the sentence: **No Jenkins project yet. Add a connection and project in [Settings → Jenkins].** Clicking the inline **Settings → Jenkins** button opens that settings section directly. If a bound project is deleted or becomes incomplete, its old binding is cleared and the header entry returns to the red unbound warning state.
+
 ### Build details and traceability
 
 ![Jenkins build details](docs/design/02-jenkins-detail.png)

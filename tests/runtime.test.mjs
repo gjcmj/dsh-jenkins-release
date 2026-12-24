@@ -70,19 +70,8 @@ test('structured settings save connections and projects and store each token onl
   const h = makeHarness();
   const initial = await h.runtime.getSettingsView();
   assert.equal(initial.configured, false);
-  assert.equal(initial.connections.length, 1);
-  assert.equal(initial.connections[0].id, 'legacy');
-  assert.equal(initial.connections[0].legacy, true);
-  assert.equal(initial.connections[0].apiTokenConfigured, false);
-  assert.equal(initial.connections[0].baseUrl, '');
-  assert.equal(initial.connections[0].baseUrlValid, true);
-  assert.equal(initial.connections[0].usernameValid, true);
-  assert.equal(initial.connections[0].tokenWritable, true);
-  assert.equal('apiToken' in initial.connections[0], false);
-  assert.equal(initial.targets.length, 1);
-  assert.equal(initial.targets[0].id, 'legacy');
-  assert.equal(initial.targets[0].deployBuildParam, 'BUILD_NUMBER');
-  assert.equal(initial.targets[0].configured, false);
+  assert.deepEqual(initial.connections, [], 'an empty legacy-shaped config must not project a fake default connection');
+  assert.deepEqual(initial.targets, [], 'an empty legacy-shaped config must not project a fake default project');
 
   const token = 'test-token-DO-NOT-LEAK-123';
   const saved = await h.runtime.saveSettings(sampleSettings({
@@ -224,6 +213,18 @@ test('a persisted invalid legacy manual edit is visible safely and can be replac
   assert.equal(h.records.get(tokenRecordKey('conn_main'))?.key, 'repair-token');
 });
 
+test('empty legacy fields do not create placeholder entries, and a conversation sees no projects', async () => {
+  const h = makeHarness({ values: { deployBuildParam: 'CUSTOM_NUMBER' } });
+  const view = await h.runtime.getSettingsView();
+  assert.deepEqual(view.connections, []);
+  assert.deepEqual(view.targets, []);
+  assert.equal(view.configured, false);
+  const targetView = await h.runtime.getSessionTargetView({ sessionId: 'session-empty' });
+  assert.equal(targetView.target, null);
+  assert.equal(targetView.reason, 'JENKINS_NO_TARGETS');
+  assert.deepEqual(targetView.targets, []);
+});
+
 test('migrating legacy settings keeps the old token key and makes the legacy project usable without a rewrite', async () => {
   const h = makeHarness({
     values: { baseUrl: 'https://ci.example.com', username: 'alice', buildJob: 'app-build', deployJob: '' },
@@ -253,7 +254,7 @@ test('migrating legacy settings keeps the old token key and makes the legacy pro
 });
 
 test('overview explains how to configure an incomplete installation instead of making a request', async () => {
-  const h = makeHarness();
+  const h = makeHarness({ values: { baseUrl: 'https://ci.example.invalid', username: 'alice' } });
   const result = await h.runtime.runOverview({});
   assert.equal(result.configured, false);
   assert.match(result.message, /设置 → Jenkins/u);
@@ -267,7 +268,7 @@ test('overview explains how to configure an incomplete installation instead of m
 });
 
 test('release requires a default build job but accepts a blank or same-name deploy job', async () => {
-  const h = makeHarness();
+  const h = makeHarness({ values: { baseUrl: 'https://ci.example.invalid', username: 'alice' } });
   await assert.rejects(h.runtime.runRelease({}), (error) => {
     assert.ok(error instanceof JenkinsError);
     assert.equal(error.code, 'JENKINS_JOB_REQUIRED');
@@ -279,14 +280,19 @@ test('release requires a default build job but accepts a blank or same-name depl
   // A blank deploy job reaches the connection check instead of complaining
   // about a missing second job. A same-name deploy job and its ignored build
   // number parameter behave the same way.
-  const connectionOnly = makeHarness({ values: { buildJob: 'app-build' } });
+  const connectionOnly = makeHarness({
+    values: { baseUrl: 'https://ci.example.invalid', username: 'alice', buildJob: 'app-build' },
+  });
   await assert.rejects(connectionOnly.runtime.runRelease({}), (error) => {
     assert.ok(error instanceof JenkinsError);
     assert.equal(error.code, 'JENKINS_NOT_CONFIGURED');
     return true;
   });
   const sameJob = makeHarness({
-    values: { buildJob: 'folder/app-build', deployJob: 'folder/app-build', deployBuildParam: 'bad\nparam' },
+    values: {
+      baseUrl: 'https://ci.example.invalid', username: 'alice',
+      buildJob: 'folder/app-build', deployJob: 'folder/app-build', deployBuildParam: 'bad\nparam',
+    },
   });
   await assert.rejects(sameJob.runtime.runRelease({}), (error) => {
     assert.ok(error instanceof JenkinsError);

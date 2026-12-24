@@ -1,6 +1,6 @@
 - insert:
-    - id: dsh-jenkins-release
-      name: 'dsh-jenkins-release'
+    - id: dsh-jenkins
+      name: '@local/dsh-jenkins'
       config:
         baseUrl: ''
         username: ''
@@ -10,3 +10,6 @@
         waitTimeoutMs: 1800000
         pollIntervalMs: 3000
         requestTimeoutMs: 20000
+        schemaVersion: 2
+        connections: []
+        targets: []

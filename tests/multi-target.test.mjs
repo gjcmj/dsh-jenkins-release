@@ -334,3 +334,77 @@ test('binding store keeps explicit unlink tombstones when cleaning other removed
   assert.equal(store.targetFor('session-unlinked'), 'target_web');
   assert.equal(store.isExplicitlyUnbound('session-unlinked'), false);
 });
+
+test('incomplete projects cannot be bound or win workspace matching', async () => {
+  const server = new MockJenkins();
+  await server.start();
+  try {
+    const h = makeHarness(server, {
+      targets: [
+        { id: 'target_web', name: 'Web 主站', connectionId: 'conn_web', buildJob: 'web-build', deployJob: '', deployBuildParam: 'BUILD_NUMBER', workspacePaths: ['/work/web'] },
+        { id: 'target_draft', name: '草稿项目', connectionId: 'conn_web', buildJob: '', deployJob: '', deployBuildParam: 'BUILD_NUMBER', workspacePaths: ['/work/draft'] },
+        { id: 'target_admin', name: 'Admin 后台', connectionId: 'conn_admin', buildJob: 'admin-build', deployJob: '', deployBuildParam: 'BUILD_NUMBER', workspacePaths: ['/work/admin'] },
+      ],
+    });
+    const view = await h.runtime.getSettingsView();
+    assert.equal(view.targets.find((item) => item.id === 'target_draft').configured, false);
+    await assert.rejects(
+      h.runtime.setSessionTarget({ sessionId: 'session-draft', targetId: 'target_draft' }),
+      (error) => error.code === 'JENKINS_TARGET_NOT_CONFIGURED',
+    );
+    assert.equal(h.bindings.targetFor('session-draft'), null);
+    const byWorkspace = await h.runtime.getSessionTargetView({ sessionId: 'session-draft-ws', cwd: '/work/draft' });
+    assert.equal(byWorkspace.target, null);
+    assert.equal(byWorkspace.reason, 'JENKINS_TARGET_REQUIRED');
+    assert.equal(h.bindings.targetFor('session-draft-ws'), null);
+
+    // A project whose connection lacks an API token is incomplete as well.
+    h.records.delete(tokenRecordKey('conn_admin'));
+    await assert.rejects(
+      h.runtime.setSessionTarget({ sessionId: 'session-admin', targetId: 'target_admin' }),
+      (error) => error.code === 'JENKINS_TARGET_NOT_CONFIGURED',
+    );
+    await h.runtime.setSessionTarget({ sessionId: 'session-ok', targetId: 'target_web' });
+    assert.equal(h.bindings.targetFor('session-ok'), 'target_web');
+  } finally {
+    await server.close();
+  }
+});
+
+test('a bound project that becomes incomplete or is removed returns to the unbound warning state', async () => {
+  const server = new MockJenkins();
+  await server.start();
+  try {
+    const h = makeHarness(server);
+    await h.runtime.setSessionTarget({ sessionId: 'session-incomplete', targetId: 'target_web' });
+    h.values.targets.find((item) => item.id === 'target_web').buildJob = '';
+    const activity = await h.runtime.getActivitySnapshot({ sessionId: 'session-incomplete' });
+    assert.equal(activity.target, null);
+    assert.equal(activity.configured, false);
+    assert.equal(activity.targetRequired, true);
+    assert.equal(activity.reason, 'JENKINS_TARGET_NOT_CONFIGURED');
+    assert.equal(h.bindings.targetFor('session-incomplete'), null, 'an invalid binding must not survive as a hidden bound state');
+    const view = await h.runtime.getSessionTargetView({ sessionId: 'session-incomplete' });
+    assert.equal(view.target, null);
+    h.values.targets.find((item) => item.id === 'target_web').buildJob = 'web-build';
+
+    await h.runtime.setSessionTarget({ sessionId: 'session-view-incomplete', targetId: 'target_admin' });
+    h.values.targets.find((item) => item.id === 'target_admin').buildJob = '';
+    const invalidView = await h.runtime.getSessionTargetView({ sessionId: 'session-view-incomplete' });
+    assert.equal(invalidView.target, null);
+    assert.equal(invalidView.reason, 'JENKINS_TARGET_NOT_CONFIGURED');
+    assert.equal(h.bindings.targetFor('session-view-incomplete'), null);
+    h.values.targets.find((item) => item.id === 'target_admin').buildJob = 'admin-build';
+
+    await h.runtime.setSessionTarget({ sessionId: 'session-removed', targetId: 'target_web' });
+    h.values.targets = h.values.targets.filter((item) => item.id !== 'target_web');
+    const removed = await h.runtime.getActivitySnapshot({ sessionId: 'session-removed' });
+    assert.equal(removed.target, null);
+    assert.equal(removed.targetRequired, true);
+    assert.equal(removed.reason, 'JENKINS_TARGET_REQUIRED');
+    assert.equal(h.bindings.targetFor('session-removed'), null);
+    assert.deepEqual(removed.targets.map((item) => item.id), ['target_admin']);
+  } finally {
+    await server.close();
+  }
+});
