@@ -195,6 +195,7 @@ test('explicit unlink stays unbound even with workspace matching or a single pro
     assert.equal(snapshot.targetRequired, true);
     assert.equal(snapshot.reason, 'JENKINS_TARGET_DETACHED');
     assert.equal(snapshot.targetDetached, true);
+    assert.equal(snapshot.targetInvalidated, false);
     assert.equal(snapshot.configured, false);
     assert.equal(snapshot.activeCount, 0);
     assert.deepEqual(snapshot.targets.map((item) => item.name), ['Web 主站', 'Admin 后台']);
@@ -205,6 +206,7 @@ test('explicit unlink stays unbound even with workspace matching or a single pro
     assert.equal(view.target, null);
     assert.equal(view.reason, 'JENKINS_TARGET_DETACHED');
     assert.equal(view.targetDetached, true);
+    assert.equal(view.targetInvalidated, false);
     assert.equal(view.targets.length, 2);
 
     const requestsBefore = server.requests.length;
@@ -300,7 +302,7 @@ test('bound conversations use only their project connection and cross-project Jo
   }
 });
 
-test('binding store keeps per-conversation choices and forgets removed projects', async () => {
+test('binding store keeps per-conversation choices and marks removed projects invalidated', async () => {
   const domain = memoryDomain();
   const store = new JenkinsBindingStore(domain);
   await store.set('session-a', 'target_web');
@@ -311,9 +313,16 @@ test('binding store keeps per-conversation choices and forgets removed projects'
   assert.equal(await store.retainTargets(new Set(['target_web'])), 1);
   assert.equal(store.targetFor('session-a'), 'target_web');
   assert.equal(store.targetFor('session-b'), null);
-  assert.equal(domain.tables.get('sessions').size, 1);
-  assert.equal(store.entries().length, 1);
+  assert.equal(store.isInvalidated('session-a'), false);
+  assert.equal(store.isInvalidated('session-b'), true);
+  assert.equal(store.isExplicitlyUnbound('session-b'), true, 'an invalidated binding cannot fall back to workspace matching');
+  assert.equal(domain.tables.get('sessions').size, 2, 'the invalidated notice stays until the user chooses again');
+  assert.equal(store.entries().length, 2);
   for (const key of domain.tables.get('sessions').keys()) assert.match(key, /^s_[A-Za-z0-9_-]+$/u);
+  await store.set('session-b', 'target_admin');
+  assert.equal(store.targetFor('session-b'), 'target_admin');
+  assert.equal(store.isInvalidated('session-b'), false);
+  assert.equal(store.isExplicitlyUnbound('session-b'), false);
 });
 
 test('binding store keeps explicit unlink tombstones when cleaning other removed projects', async () => {
@@ -329,7 +338,9 @@ test('binding store keeps explicit unlink tombstones when cleaning other removed
   assert.equal(store.targetFor('session-keep'), 'target_web');
   assert.equal(store.targetFor('session-stale'), null);
   assert.equal(store.isExplicitlyUnbound('session-unlinked'), true, 'removing a project must not erase an explicit unlink');
-  assert.equal(store.entries().length, 2);
+  assert.equal(store.isInvalidated('session-unlinked'), false, 'an explicit unlink is neutral, not an invalidated binding');
+  assert.equal(store.isInvalidated('session-stale'), true);
+  assert.equal(store.entries().length, 3);
   await store.set('session-unlinked', 'target_web');
   assert.equal(store.targetFor('session-unlinked'), 'target_web');
   assert.equal(store.isExplicitlyUnbound('session-unlinked'), false);
@@ -371,7 +382,7 @@ test('incomplete projects cannot be bound or win workspace matching', async () =
   }
 });
 
-test('a bound project that becomes incomplete or is removed returns to the unbound warning state', async () => {
+test('a bound project that becomes incomplete or is removed ends in an invalidated unbound state', async () => {
   const server = new MockJenkins();
   await server.start();
   try {
@@ -382,18 +393,34 @@ test('a bound project that becomes incomplete or is removed returns to the unbou
     assert.equal(activity.target, null);
     assert.equal(activity.configured, false);
     assert.equal(activity.targetRequired, true);
+    assert.equal(activity.targetInvalidated, true);
+    assert.equal(activity.targetDetached, false);
     assert.equal(activity.reason, 'JENKINS_TARGET_NOT_CONFIGURED');
     assert.equal(h.bindings.targetFor('session-incomplete'), null, 'an invalid binding must not survive as a hidden bound state');
+    assert.equal(h.bindings.isInvalidated('session-incomplete'), true);
     const view = await h.runtime.getSessionTargetView({ sessionId: 'session-incomplete' });
     assert.equal(view.target, null);
+    assert.equal(view.targetInvalidated, true);
+    await assert.rejects(h.runtime.runRelease({ sessionId: 'session-incomplete' }), (error) => error.code === 'JENKINS_TARGET_INVALIDATED');
+    const invalidOverview = await h.runtime.runOverview({ sessionId: 'session-incomplete' });
+    assert.equal(invalidOverview.configured, false);
+    assert.equal(invalidOverview.reason, 'JENKINS_TARGET_INVALIDATED');
+    assert.equal(invalidOverview.targetInvalidated, true);
     h.values.targets.find((item) => item.id === 'target_web').buildJob = 'web-build';
+    await h.runtime.setSessionTarget({ sessionId: 'session-incomplete', targetId: 'target_web' });
+    assert.equal(h.bindings.isInvalidated('session-incomplete'), false, 'an explicit new choice clears the invalidated notice');
+    const recovered = await h.runtime.getActivitySnapshot({ sessionId: 'session-incomplete' });
+    assert.equal(recovered.target.id, 'target_web');
+    assert.notEqual(recovered.targetInvalidated, true);
 
     await h.runtime.setSessionTarget({ sessionId: 'session-view-incomplete', targetId: 'target_admin' });
     h.values.targets.find((item) => item.id === 'target_admin').buildJob = '';
     const invalidView = await h.runtime.getSessionTargetView({ sessionId: 'session-view-incomplete' });
     assert.equal(invalidView.target, null);
     assert.equal(invalidView.reason, 'JENKINS_TARGET_NOT_CONFIGURED');
+    assert.equal(invalidView.targetInvalidated, true);
     assert.equal(h.bindings.targetFor('session-view-incomplete'), null);
+    assert.equal(h.bindings.isInvalidated('session-view-incomplete'), true);
     h.values.targets.find((item) => item.id === 'target_admin').buildJob = 'admin-build';
 
     await h.runtime.setSessionTarget({ sessionId: 'session-removed', targetId: 'target_web' });
@@ -401,8 +428,10 @@ test('a bound project that becomes incomplete or is removed returns to the unbou
     const removed = await h.runtime.getActivitySnapshot({ sessionId: 'session-removed' });
     assert.equal(removed.target, null);
     assert.equal(removed.targetRequired, true);
-    assert.equal(removed.reason, 'JENKINS_TARGET_REQUIRED');
+    assert.equal(removed.targetInvalidated, true);
+    assert.equal(removed.reason, 'JENKINS_TARGET_INVALIDATED');
     assert.equal(h.bindings.targetFor('session-removed'), null);
+    assert.equal(h.bindings.isInvalidated('session-removed'), true);
     assert.deepEqual(removed.targets.map((item) => item.id), ['target_admin']);
   } finally {
     await server.close();

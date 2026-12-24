@@ -146,6 +146,10 @@ test('Jenkins sidebar, header entry, and live chat cards are wired through publi
   assert.match(source, /uiTargetUnbindTitle/);
   assert.match(source, /unbindTarget\(\)/);
   assert.match(source, /targetDetached/);
+  assert.match(source, /targetInvalidated: false/);
+  assert.match(source, /targetInvalidated: value\.targetInvalidated === true \|\| value\.reason === 'JENKINS_TARGET_INVALIDATED'/);
+  assert.match(source, /snapshot\.targetInvalidated === true \? t\('uiTargetInvalidatedViewTitle'\) : t\('uiChooseTargetTitle'\)/);
+  assert.match(source, /snapshot\.targetInvalidated === true \? t\('uiTargetInvalidatedViewBody'\) : t\('uiChooseTargetBody'\)/);
   assert.match(source, /className: 'dsh-jk-target-option'/);
   assert.match(source, /function savedDocument\(view\)/);
   assert.match(source, /confirmDeleteProject/);
@@ -193,7 +197,7 @@ test('settings expansion keys isolate connections from projects even when legacy
   assert.doesNotMatch(source, /setExpanded\(\(previous\) => \{ const next = new Set\(previous\); next\.delete\(id\); return next; \}\)/);
 });
 
-test('header entry is one LAP brand button: icon-only unbound warning and one unified quick menu', () => {
+test('header entry is one LAP brand button: neutral unbound icon, amber invalidated notice, and one unified quick menu', () => {
   const headerStart = source.indexOf('function JenkinsHeaderEntry');
   assert.ok(headerStart > 0, 'JenkinsHeaderEntry must exist');
   const headerEnd = source.indexOf('    function BuildRow', headerStart);
@@ -217,18 +221,22 @@ test('header entry is one LAP brand button: icon-only unbound warning and one un
   assert.match(triggerButton, /'aria-describedby': brandTooltipId/);
   assert.doesNotMatch(triggerButton, /\btitle:/, 'tooltip is custom, not a native title attribute');
 
-  // Bound: count badge; unbound: coral alert badge on the same icon-only button — no adjacent text CTA.
+  // Bound: count badge; unbound: neutral gray logo with no badge; only an invalidated link gets a small amber dot.
   assert.match(header, /const activeLabel = active > 99 \? '99\+' : String\(active\);/);
   assert.match(header, /const badge = active > 0 \? h\('i', \{ className: 'dsh-jk-count', 'aria-hidden': true \}, activeLabel\) : null;/);
-  assert.match(triggerButton, /target === null \? h\('i', \{ className: 'dsh-jk-alert', 'aria-hidden': true \}, '!'\) : badge/);
-  assert.match(header, /const triggerAria = target === null \? t\('uiTargetUnbound'\) : t\('uiTargetQuickEntryAria'\);/);
+  assert.match(header, /const targetInvalidated = target === null && snapshot\.targetInvalidated === true;/);
+  assert.match(triggerButton, /target === null\s+\? \(targetInvalidated \? h\('i', \{ className: 'dsh-jk-notice-dot', 'aria-hidden': true \}\) : null\)\s+: badge,/);
+  assert.doesNotMatch(triggerButton, /dsh-jk-alert|'!'/, 'the default unbound state must not render a red alert badge');
+  assert.match(header, /const triggerAria = target === null\s+\? t\(targetInvalidated \? 'uiTargetInvalidatedAria' : 'uiTargetUnbound'\)\s+: t\('uiTargetQuickEntryAria'\);/);
   assert.match(triggerButton, /h\(JenkinsMark, \{ size: 20 \}\)/);
   assert.doesNotMatch(triggerButton, /chevronDown/, 'unbound state must not render a chevron beside the icon');
   assert.doesNotMatch(header, /unboundCta|dsh-jk-unbound-cta/, 'unbound state must not add a second text button or CTA');
   assert.match(header, /trigger,\s+menu\);/);
-  assert.match(source, /\.dsh-jk-brand-button\.is-unbound \{ border-style: dashed; border-color: color-mix\(in srgb, var\(--dsw-alias-state-error-primary\) 52%, var\(--dsw-alias-border-l2\)\);/);
-  assert.match(source, /\.dsh-jk-brand-button\.is-unbound \.dsh-jk-mark \{ filter: grayscale\(1\); opacity: 0\.42; \}/);
-  assert.match(source, /\.dsh-jk-alert \{ position: absolute; top: -6px; right: -6px;[^}]*background: var\(--dsw-alias-state-error-primary\);/);
+  assert.match(source, /\.dsh-jk-brand-button\.is-unbound \.dsh-jk-mark \{ filter: grayscale\(1\); opacity: 0\.58; \}/);
+  assert.doesNotMatch(source, /\.dsh-jk-brand-button\.is-unbound[^{]*\{[^}]*state-error-primary/, 'normal unbound state must not use red error styling');
+  assert.doesNotMatch(source, /\.dsh-jk-alert\s*\{/, 'old unbound alert badge style must stay removed');
+  assert.match(source, /\.dsh-jk-notice-dot \{[^}]*top: -1px; right: -1px;[^}]*background: var\(--dsw-alias-state-warn-primary\);/);
+  assert.match(source, /\.dsh-jk-binding-notice \{[^}]*background: color-mix\(in srgb, var\(--dsw-alias-state-warn-primary\) 10%, var\(--dsw-alias-bg-layer-1\)\);/);
   assert.doesNotMatch(source, /\.dsh-jk-unbound-cta/);
   assert.doesNotMatch(source, /uiTargetUnboundCta/);
 
@@ -236,7 +244,8 @@ test('header entry is one LAP brand button: icon-only unbound warning and one un
   assert.match(triggerButton, /h\('span', \{ id: brandTooltipId, role: 'tooltip', className: 'dsh-jk-brand-tooltip' \}/);
   assert.match(triggerButton, /h\('span', \{ className: 'dsh-jk-brand-tooltip-title' \}, triggerAria\)/);
   assert.match(triggerButton, /h\('span', \{ className: 'dsh-jk-brand-tooltip-meta' \}, t\('uiTargetTooltipProject', \{ name: target\.name \}\)\)/);
-  assert.match(triggerButton, /h\('span', \{ className: 'dsh-jk-brand-tooltip-meta' \}, t\('uiTargetTooltipUnbound'\)\)/);
+  assert.match(triggerButton, /h\('span', \{ className: 'dsh-jk-brand-tooltip-meta' \},\s+t\(targetInvalidated \? 'uiTargetTooltipInvalidated' : 'uiTargetTooltipUnbound'\)\)/);
+  assert.match(header, /const bindingNotice = targetInvalidated\s+\? h\('div', \{ className: 'dsh-jk-binding-notice', role: 'status' \}, t\('uiTargetInvalidatedNotice'\)\)\s+: null;/);
   assert.match(triggerButton, /h\('span', \{ className: 'dsh-jk-brand-tooltip-status' \}/);
   assert.match(triggerButton, /t\('uiTargetBuildActiveStatus', \{ count: activeLabel \}\)/);
   assert.match(source, /\.dsh-jk-brand-tooltip \{ position: absolute; top: calc\(100% \+ 11px\); left: 50%;[^}]*opacity: 0; visibility: hidden; transform: translateX\(-50%\) translateY\(-2px\);/);
@@ -252,7 +261,8 @@ test('header entry is one LAP brand button: icon-only unbound warning and one un
   assert.match(menuBlock, /h\('span', \{ className: 'dsh-jk-quick-action-key', 'aria-hidden': true \}, '↵'\)/);
   assert.match(menuBlock, /ref: menuRef, id: quickMenuId, className: 'dsh-jk-project-menu', role: 'menu', 'aria-label': triggerAria/);
   assert.match(menuBlock, /quickAction,\s+h\('div', \{ className: 'dsh-jk-menu-head' \}/);
-  assert.match(menuBlock, /target === null \? t\('uiTargetMenuTitle'\) : t\('uiTargetMenuSwitchTitle'\)/);
+  assert.match(menuBlock, /target === null\s+\? t\(targetInvalidated \? 'uiTargetMenuReselectTitle' : 'uiTargetMenuTitle'\)\s+: t\('uiTargetMenuSwitchTitle'\)/);
+  assert.match(menuBlock, /actionError === null \? null : h\('div', \{ className: 'dsh-jk-menu-error', role: 'alert' \}, actionError\),\s+bindingNotice,/);
   assert.match(menuBlock, /className: 'dsh-jk-unlink-button'/);
   assert.match(source, /\.dsh-jk-quick-action \{ display: flex; align-items: center; gap: 9px; width: 100%;/);
   assert.match(source, /\.dsh-jk-quick-action-title \{[^}]*color: color-mix\(in srgb, var\(--dsw-alias-state-business-primary\) 72%, var\(--dsw-alias-label-primary\)\);/);
@@ -302,8 +312,18 @@ test('header entry is one LAP brand button: icon-only unbound warning and one un
   assert.equal(typeof en.uiTargetMenuSwitchTitle, 'string');
   assert.match(zh.uiTargetTooltipProject, /\{name\}/);
   assert.match(en.uiTargetTooltipProject, /\{name\}/);
-  assert.equal(typeof zh.uiTargetTooltipUnbound, 'string');
-  assert.equal(typeof en.uiTargetTooltipUnbound, 'string');
+  assert.equal(zh.uiTargetTooltipUnbound, 'Jenkins 未关联 · 点击选择项目');
+  assert.equal(en.uiTargetTooltipUnbound, 'Not linked to Jenkins · Choose a project');
+  assert.match(zh.uiTargetTooltipInvalidated, /原绑定项目已失效/);
+  assert.match(en.uiTargetTooltipInvalidated, /Linked project unavailable/);
+  assert.equal(zh.uiTargetMenuReselectTitle, '重新选择项目');
+  assert.equal(en.uiTargetMenuReselectTitle, 'Choose again');
+  assert.match(zh.uiTargetInvalidatedNotice, /原绑定的 Jenkins 项目已失效/);
+  assert.match(en.uiTargetInvalidatedNotice, /linked to this conversation is unavailable or incomplete/);
+  assert.match(zh.uiTargetInvalidatedViewTitle, /已失效/);
+  assert.match(en.uiTargetInvalidatedViewTitle, /unavailable/);
+  assert.match(zh.errTargetInvalidated, /重新选择项目/);
+  assert.match(en.errTargetInvalidated, /no longer available/);
   assert.equal(zh.uiSetupInlineLead, '尚未配置 Jenkins 项目。请先在');
   assert.equal(zh.uiSetupInlineAction, '设置 → Jenkins');
   assert.equal(zh.uiSetupInlineAfter, '中添加连接和项目。');

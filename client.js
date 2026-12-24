@@ -93,6 +93,7 @@ window.__ModuleLoader__.load({
       errNoTargets: '尚未配置 Jenkins 项目，请先在「设置 → Jenkins」中添加连接和项目。',
       errTargetNotConfigured: '选择的 Jenkins 项目尚未配置完整，请先在「设置 → Jenkins」中补充连接与 Job。',
       errTargetNotFound: '选择的 Jenkins 项目不存在，可能已被删除。',
+      errTargetInvalidated: '原绑定的 Jenkins 项目已失效，请在顶栏 Jenkins 入口重新选择项目，或到「设置 → Jenkins」修复配置。',
       errJobTargetMismatch: '这个 Job 属于另一个 Jenkins 项目，当前对话不能直接操作它；请切换项目或新开对话。',
       errConnectionNotFound: '选择的 Jenkins 连接不存在，可能已被删除。',
       errBindingStoreFailed: '无法保存当前对话的 Jenkins 项目选择，请稍后重试。',
@@ -204,12 +205,15 @@ window.__ModuleLoader__.load({
       uiTargetEntryLabel: 'Jenkins 构建',
       uiTargetSelectAria: '选择当前对话的 Jenkins 项目',
       uiTargetUnbound: '选择项目',
+      uiTargetInvalidatedAria: '选择项目：原绑定项目已失效',
       uiTargetOpenAria: '打开 Jenkins 构建面板',
       uiTargetBuildActiveStatus: '{count} 个构建正在进行',
       uiTargetQuickEntryAria: '打开 Jenkins 快捷入口',
       uiTargetTooltipProject: '当前项目 · {name}',
-      uiTargetTooltipUnbound: '尚未选择 Jenkins 项目',
+      uiTargetTooltipUnbound: 'Jenkins 未关联 · 点击选择项目',
+      uiTargetTooltipInvalidated: '原绑定项目已失效 · 点击重新选择',
       uiTargetMenuSwitchTitle: '切换项目',
+      uiTargetMenuReselectTitle: '重新选择项目',
       uiTargetHeaderUnbound: 'Jenkins · 选择项目',
       uiChooseTargetTitle: '选择 Jenkins 项目',
       uiChooseTargetBody: '当前对话尚未确定使用哪个 Jenkins 项目。选择后，构建、发布、日志和右侧栏都会使用该项目；以后只能在顶栏显式切换。',
@@ -232,6 +236,9 @@ window.__ModuleLoader__.load({
       uiTargetUnlinking: '正在解除…',
       uiTargetDetachedViewTitle: '此对话未关联 Jenkins 项目',
       uiTargetDetachedViewBody: '需要时可在顶栏 Jenkins 入口重新选择项目。未关联期间不会调用或轮询 Jenkins；已经开始的构建仍会在 Jenkins 上继续。',
+      uiTargetInvalidatedNotice: '原绑定的 Jenkins 项目已失效或配置不完整。请重新选择项目，或前往「设置 → Jenkins」修复配置。',
+      uiTargetInvalidatedViewTitle: '原绑定的 Jenkins 项目已失效',
+      uiTargetInvalidatedViewBody: '原绑定的项目可能已被删除、配置不完整或连接不可用。请选择一个可用项目，或先到「设置 → Jenkins」修复配置。',
       sectionConnections: '连接',
       connectionsIntro: '服务器与凭据；多个项目可以共用一条连接。',
       sectionProjects: '项目',
@@ -358,6 +365,7 @@ window.__ModuleLoader__.load({
       errTargetRequired: 'This conversation has no Jenkins project selected. Choose one beside the header Jenkins entry first.',
       errNoTargets: 'No Jenkins projects are configured. Add a connection and a project in Settings → Jenkins first.',
       errTargetNotConfigured: 'The selected Jenkins project is not fully configured. Complete its connection and job in Settings → Jenkins first.',
+      errTargetInvalidated: 'The Jenkins project linked to this conversation is no longer available. Choose a project from the header Jenkins entry, or repair it in Settings → Jenkins.',
       errTargetNotFound: 'The selected Jenkins project no longer exists.',
       errJobTargetMismatch: 'This job belongs to another Jenkins project. Switch projects or start a new conversation instead.',
       errConnectionNotFound: 'The selected Jenkins connection no longer exists.',
@@ -470,12 +478,15 @@ window.__ModuleLoader__.load({
       uiTargetEntryLabel: 'Jenkins builds',
       uiTargetSelectAria: 'Choose the Jenkins project for this conversation',
       uiTargetUnbound: 'Choose project',
+      uiTargetInvalidatedAria: 'Choose project: the linked Jenkins project is unavailable',
       uiTargetOpenAria: 'Open the Jenkins builds panel',
       uiTargetBuildActiveStatus: 'Active builds: {count}',
       uiTargetQuickEntryAria: 'Open Jenkins quick menu',
       uiTargetTooltipProject: 'Current project · {name}',
-      uiTargetTooltipUnbound: 'No Jenkins project selected',
+      uiTargetTooltipUnbound: 'Not linked to Jenkins · Choose a project',
+      uiTargetTooltipInvalidated: 'Linked project unavailable · Choose again',
       uiTargetMenuSwitchTitle: 'Switch project',
+      uiTargetMenuReselectTitle: 'Choose again',
       uiTargetHeaderUnbound: 'Jenkins · Choose project',
       uiChooseTargetTitle: 'Choose a Jenkins project',
       uiChooseTargetBody: 'This conversation has no Jenkins project selected. Builds, releases, logs and the sidebar will use the selected project. You can later change it only explicitly from the header.',
@@ -498,6 +509,9 @@ window.__ModuleLoader__.load({
       uiTargetUnlinking: 'Unlinking…',
       uiTargetDetachedViewTitle: 'This conversation is not linked to Jenkins',
       uiTargetDetachedViewBody: 'Choose a project from the Jenkins entry in the header when needed. While unlinked, no Jenkins calls or polling happen here; builds already running in Jenkins continue.',
+      uiTargetInvalidatedNotice: 'The Jenkins project linked to this conversation is unavailable or incomplete. Choose another project, or repair it in Settings → Jenkins.',
+      uiTargetInvalidatedViewTitle: 'The linked Jenkins project is unavailable',
+      uiTargetInvalidatedViewBody: 'The previously linked project may have been removed, become incomplete, or lost its connection. Choose an available project, or fix the connection in Settings → Jenkins first.',
       sectionConnections: 'Connections',
       connectionsIntro: 'Servers and credentials; projects can share one connection.',
       sectionProjects: 'Projects',
@@ -674,15 +688,13 @@ window.__ModuleLoader__.load({
 .dsh-jk-brand-button .dsh-jk-mark { width: 20px; height: 20px; display: block; flex: none; }
 .dsh-jk-brand-button:hover:not(:disabled), .dsh-jk-brand-button:focus-visible, .dsh-jk-brand-button.is-open { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, var(--dsw-alias-bg-layer-1)); border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, var(--dsw-alias-border-l2)); }
 .dsh-jk-brand-button.is-open { box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent); }
-.dsh-jk-brand-button.is-unbound { border-style: dashed; border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 52%, var(--dsw-alias-border-l2)); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 4%, var(--dsw-alias-bg-layer-1)); }
-.dsh-jk-brand-button.is-unbound .dsh-jk-mark { filter: grayscale(1); opacity: 0.42; }
-.dsh-jk-brand-button.is-unbound:hover:not(:disabled), .dsh-jk-brand-button.is-unbound:focus-visible, .dsh-jk-brand-button.is-unbound.is-open { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, var(--dsw-alias-bg-layer-1)); border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 60%, var(--dsw-alias-border-l2)); }
-.dsh-jk-brand-button.is-unbound.is-open { box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent); }
+.dsh-jk-brand-button.is-unbound .dsh-jk-mark { filter: grayscale(1); opacity: 0.58; }
 .dsh-jk-brand-button:disabled { cursor: default; opacity: 0.65; }
 .dsh-jk-brand-button > .dsh-jk-count { position: absolute; top: -6px; right: -6px; border: 2px solid var(--dsw-alias-bg-layer-1); }
-.dsh-jk-alert { position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex: none; border: 2px solid var(--dsw-alias-bg-layer-1); border-radius: 999px; background: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-label-on-color); font-size: 11px; line-height: 1; font-weight: 700; font-style: normal; pointer-events: none; }
+.dsh-jk-notice-dot { position: absolute; top: -1px; right: -1px; width: 7px; height: 7px; flex: none; border: 1.5px solid var(--dsw-alias-bg-layer-1); border-radius: 999px; background: var(--dsw-alias-state-warn-primary); pointer-events: none; }
+.dsh-jk-binding-notice { display: flex; align-items: flex-start; gap: 7px; margin: 0 4px 6px; padding: 8px 9px; border-radius: 10px; background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 10%, var(--dsw-alias-bg-layer-1)); color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 42%, var(--dsw-alias-label-primary)); font-size: 11.5px; line-height: 1.45; }
+.dsh-jk-binding-notice::before { content: ''; flex: none; width: 6px; height: 6px; margin-top: 4px; border-radius: 50%; background: var(--dsw-alias-state-warn-primary); }
 .dsh-jk-brand-button:focus-visible, .dsh-jk-quick-action:focus-visible, .dsh-jk-menu-item:focus-visible, .dsh-jk-inline-settings:focus-visible, .dsh-jk-unlink-button:focus-visible, .dsh-jk-unbind-btn:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
-.dsh-jk-brand-button.is-unbound:focus-visible { outline-color: var(--dsw-alias-state-error-primary); }
 .dsh-jk-tab-mark { width: 16px; height: 16px; }
 .dsh-jk-brand-tooltip { position: absolute; top: calc(100% + 11px); left: 50%; z-index: 1100; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: max-content; max-width: min(320px, calc(100vw - 24px)); padding: 9px 11px 10px; border-radius: 10px; background: var(--dsw-alias-label-primary); color: var(--dsw-alias-bg-layer-1); box-shadow: 0 12px 26px color-mix(in srgb, var(--dsw-alias-label-primary) 24%, transparent), 0 0 0 1px color-mix(in srgb, var(--dsw-alias-bg-layer-1) 8%, transparent); text-align: left; overflow-wrap: anywhere; pointer-events: none; opacity: 0; visibility: hidden; transform: translateX(-50%) translateY(-2px); transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease; }
 .dsh-jk-brand-tooltip::before { content: ''; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; border-radius: 2px; background: var(--dsw-alias-label-primary); transform: translateX(-50%) rotate(45deg); }
@@ -1062,6 +1074,7 @@ window.__ModuleLoader__.load({
       JENKINS_NO_TARGETS: 'errNoTargets',
       JENKINS_TARGET_NOT_FOUND: 'errTargetNotFound',
       JENKINS_TARGET_NOT_CONFIGURED: 'errTargetNotConfigured',
+      JENKINS_TARGET_INVALIDATED: 'errTargetInvalidated',
       JENKINS_JOB_TARGET_MISMATCH: 'errJobTargetMismatch',
       JENKINS_CONNECTION_NOT_FOUND: 'errConnectionNotFound',
       JENKINS_BINDING_STORE_FAILED: 'errBindingStoreFailed',
@@ -1871,6 +1884,7 @@ window.__ModuleLoader__.load({
         targets: [],
         targetRequired: false,
         targetDetached: false,
+        targetInvalidated: false,
         targetMessage: null,
         connectionId: null,
         jobs: [],
@@ -1939,6 +1953,7 @@ window.__ModuleLoader__.load({
           targets: Array.isArray(value.targets) ? value.targets : previous.targets,
           targetRequired: value.targetRequired === true,
           targetDetached: value.targetDetached === true || value.reason === 'JENKINS_TARGET_DETACHED',
+          targetInvalidated: value.targetInvalidated === true || value.reason === 'JENKINS_TARGET_INVALIDATED',
           targetMessage: typeof value.message === 'string' ? value.message : null,
           connectionId: typeof value.connectionId === 'string' ? value.connectionId : null,
           jobs: Array.isArray(value.jobs) ? value.jobs : [],
@@ -2342,6 +2357,7 @@ window.__ModuleLoader__.load({
       const active = Number.isFinite(snapshot.activeCount) ? snapshot.activeCount : 0;
       const targets = Array.isArray(snapshot.targets) ? snapshot.targets : [];
       const target = snapshot.target;
+      const targetInvalidated = target === null && snapshot.targetInvalidated === true;
       const [menuOpen, setMenuOpen] = React.useState(false);
       const [confirmUnbind, setConfirmUnbind] = React.useState(false);
       const [pending, setPending] = React.useState(null);
@@ -2354,7 +2370,9 @@ window.__ModuleLoader__.load({
       const badge = active > 0 ? h('i', { className: 'dsh-jk-count', 'aria-hidden': true }, activeLabel) : null;
       const brandTooltipId = 'dsh-jk-brand-tooltip';
       const quickMenuId = 'dsh-jk-quick-menu';
-      const triggerAria = target === null ? t('uiTargetUnbound') : t('uiTargetQuickEntryAria');
+      const triggerAria = target === null
+        ? t(targetInvalidated ? 'uiTargetInvalidatedAria' : 'uiTargetUnbound')
+        : t('uiTargetQuickEntryAria');
 
       React.useEffect(() => {
         if (!menuOpen) return undefined;
@@ -2460,15 +2478,22 @@ window.__ModuleLoader__.load({
         disabled: pending !== null, onClick: toggleMenu,
       },
       h(JenkinsMark, { size: 20 }),
-      target === null ? h('i', { className: 'dsh-jk-alert', 'aria-hidden': true }, '!') : badge,
+      target === null
+        ? (targetInvalidated ? h('i', { className: 'dsh-jk-notice-dot', 'aria-hidden': true }) : null)
+        : badge,
       h('span', { id: brandTooltipId, role: 'tooltip', className: 'dsh-jk-brand-tooltip' },
         h('span', { className: 'dsh-jk-brand-tooltip-title' }, triggerAria),
         target === null
-          ? h('span', { className: 'dsh-jk-brand-tooltip-meta' }, t('uiTargetTooltipUnbound'))
+          ? h('span', { className: 'dsh-jk-brand-tooltip-meta' },
+              t(targetInvalidated ? 'uiTargetTooltipInvalidated' : 'uiTargetTooltipUnbound'))
           : h('span', { className: 'dsh-jk-brand-tooltip-meta' }, t('uiTargetTooltipProject', { name: target.name })),
         target !== null && active > 0 ? h('span', { className: 'dsh-jk-brand-tooltip-status' },
           h('i', { 'aria-hidden': true }),
           t('uiTargetBuildActiveStatus', { count: activeLabel })) : null));
+
+      const bindingNotice = targetInvalidated
+        ? h('div', { className: 'dsh-jk-binding-notice', role: 'status' }, t('uiTargetInvalidatedNotice'))
+        : null;
 
       let menu = null;
       if (menuOpen) {
@@ -2531,9 +2556,13 @@ window.__ModuleLoader__.load({
         },
         quickAction,
         h('div', { className: 'dsh-jk-menu-head' },
-          h('span', { className: 'dsh-jk-menu-title' }, target === null ? t('uiTargetMenuTitle') : t('uiTargetMenuSwitchTitle')),
+          h('span', { className: 'dsh-jk-menu-title' },
+            target === null
+              ? t(targetInvalidated ? 'uiTargetMenuReselectTitle' : 'uiTargetMenuTitle')
+              : t('uiTargetMenuSwitchTitle')),
           h('span', { className: 'dsh-jk-menu-context' }, t('uiTargetMenuContext'))),
         actionError === null ? null : h('div', { className: 'dsh-jk-menu-error', role: 'alert' }, actionError),
+        bindingNotice,
         configuredTargetCount === 0
           ? h('div', { className: 'dsh-jk-menu-empty-inline' },
             h('span', null, t('uiSetupInlineLead')),
@@ -3188,9 +3217,13 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dsh-jk-target-chooser' },
             h('span', { className: 'dsh-jk-empty-icon' }, h(JenkinsMark, { size: 28 })),
             h('h3', { className: 'dsh-jk-target-chooser-title' },
-              snapshot.targetDetached === true ? t('uiTargetDetachedViewTitle') : t('uiChooseTargetTitle')),
+              snapshot.targetDetached === true
+                ? t('uiTargetDetachedViewTitle')
+                : snapshot.targetInvalidated === true ? t('uiTargetInvalidatedViewTitle') : t('uiChooseTargetTitle')),
             h('p', { className: 'dsh-jk-target-chooser-text' },
-              snapshot.targetDetached === true ? t('uiTargetDetachedViewBody') : t('uiChooseTargetBody')),
+              snapshot.targetDetached === true
+                ? t('uiTargetDetachedViewBody')
+                : snapshot.targetInvalidated === true ? t('uiTargetInvalidatedViewBody') : t('uiChooseTargetBody')),
             h('div', { className: 'dsh-jk-target-list', role: 'group', 'aria-label': t('uiTargetSelectAria') },
               targets.map((item) => h('button', {
                 key: item.id, type: 'button', className: 'dsh-jk-target-option', disabled: busy !== null || item.configured !== true,
