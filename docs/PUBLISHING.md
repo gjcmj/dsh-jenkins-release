@@ -1,7 +1,7 @@
 # 发布准备：名称、GitHub 与 awesome-dsh-plugin
 
-> 状态：GitHub 仓库与 npm 包已发布。`v0.11.5` 修复公开包 `cordis.patch.yml` 误用本地开发标识（`id: dsh-jenkins` / `name: '@local/dsh-jenkins'`）导致安装后组合包无法按包名加载的问题，恢复为 `id: dsh-jenkins-release` / `name: 'dsh-jenkins-release'` 并新增身份回归测试；`v0.11.4` 为文档更新版：在中英文 README 中单列「许可证与声明 / License and notices」章节（MIT、免责声明与 Jenkins 商标声明），代码与 `v0.11.3` 相同；`v0.11.3` 修复空配置占位、未配置完整项目可被选中/抢占工作区、已绑定项目失效后仍停留在已绑定态的问题，并把顶栏菜单与右侧栏空状态的操作改为句内「设置 → Jenkins」按钮，直接打开 DSH 的 Jenkins 设置分区；`v0.11.2` 修复 npm 安装后客户端模块注册 id 仍为本地开发名 `@local/dsh-jenkins` 导致插件页同步报错的问题；`v0.11.1` 未绑定顶栏只保留带 `!` 的红色虚线去色 LAP；`v0.11.0` 补全英文 README、英文工具说明、中文/English 切换与 npm 安装；`v0.10.0` 为 B+C 综合顶栏、双语界面说明、虚构示例数据与 README 配图同步；`v0.9.1` 取消单项目静默绑定；`v0.9.0` 为分体项目胶囊；`v0.8.1` 为设置项展开修复；`v0.8.0` 为初始发布。awesome-dsh-plugin PR **#25532** 已提交。仓库创建于 `2026-12-22T09:56:54Z`；年龄门槛预计在 `2026-12-23T09:56:54Z` 后自动转绿。公开副本是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 保留为正在运行的本机开发副本。
-> 核验时间：2026-12-22（Asia/Shanghai）。
+> 状态：GitHub 仓库与 npm 包已发布。`v0.11.6` 将 `chore/single-source-release-guard` 合入 `main`：单一源码迁移与设计稿 17/18/19 留档进入公开仓库，`scripts/verify-release.mjs` 身份防线已接入 `prepack` / `prepublishOnly`；npm 发布包 `files` 改为显式白名单，仅携带运行文件、README、`docs/GUIDE.md`、`assets/`、`screenshots.json` 与 README/市场实际引用的 6 张设计 PNG，完整设计源稿、生成脚本、历史提案、`docs/market/` 与 `docs/PUBLISHING.md` 继续保留在 GitHub 仓库但不进 npm 包（包内文件 68→27，打包体积约 15.29→4.88 MiB）。运行时逻辑与 `v0.11.5` 相同；`v0.11.5` 修复公开包 `cordis.patch.yml` 误用本地开发标识（`id: dsh-jenkins` / `name: '@local/dsh-jenkins'`）导致安装后组合包无法按包名加载的问题，恢复为 `id: dsh-jenkins-release` / `name: 'dsh-jenkins-release'` 并新增身份回归测试；`v0.11.4` 为文档更新版：在中英文 README 中单列「许可证与声明 / License and notices」章节（MIT、免责声明与 Jenkins 商标声明），代码与 `v0.11.3` 相同；`v0.11.3` 修复空配置占位、未配置完整项目可被选中/抢占工作区、已绑定项目失效后仍停留在已绑定态的问题，并把顶栏菜单与右侧栏空状态的操作改为句内「设置 → Jenkins」按钮，直接打开 DSH 的 Jenkins 设置分区；`v0.11.2` 修复 npm 安装后客户端模块注册 id 仍为本地开发名 `@local/dsh-jenkins` 导致插件页同步报错的问题；`v0.11.1` 未绑定顶栏只保留带 `!` 的红色虚线去色 LAP；`v0.11.0` 补全英文 README、英文工具说明、中文/English 切换与 npm 安装；`v0.10.0` 为 B+C 综合顶栏、双语界面说明、虚构示例数据与 README 配图同步；`v0.9.1` 取消单项目静默绑定；`v0.9.0` 为分体项目胶囊；`v0.8.1` 为设置项展开修复；`v0.8.0` 为初始发布。awesome-dsh-plugin PR **#25532** 已提交。仓库创建于 `2026-12-22T09:56:54Z`；年龄门槛预计在 `2026-12-23T09:56:54Z` 后自动转绿。唯一源码目录是 `dsh-jenkins-release/`；原 `dsh-jenkins/` 本地副本已于 2026-12-24 删除，不再保留第二份源码。
+> 核验时间：2026-12-24（Asia/Shanghai）。
 
 ## 1. 名称决定
 
@@ -59,7 +59,7 @@ GitHub 账号若改用其他 owner，只需把 `gjcmj` 换成实际账号；名�
 | 仓库根 `package.json` 声明 `dsh.bundle.patch` | `dsh.bundle.patch = ./cordis.patch.yml`，已有真实 Host + Client 代码 |
 | 仓库创建满 1 天 | 需等待；创建后第二天再提交 |
 | 仓库 topic `dsh-plugin` | 建仓库后添加 |
-| 非占位、真实可用代码 | 已有工具、设置 API、客户端侧栏与 56 个测试 |
+| 非占位、真实可用代码 | 已有工具、设置 API、客户端侧栏与 64 个测试 |
 | `icon` 为 GitHub 托管的方形位图 | `assets/icon-180.png`（180×180，PNG）；YAML 指向 main 分支 raw 地址 |
 | 市场截图由仓库 `screenshots.json` 声明 | 已准备 6 张高保真预览，均在插件目录内，相对路径 |
 | npm `repository` 回指仓库（仅 npm 发布时） | 公开副本已是 `dsh-jenkins-release`、无 `private`、含 `repository`；npm 已发布 `0.11.0` |
@@ -89,7 +89,7 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 4. ~~fork `awesome-dsh-plugin/awesome-dsh-plugin`，在 `data/plugins/` 新增上述 YAML；提 PR~~（已完成：`gjcmj:add-plugin-gjcmj-dsh-jenkins-release` → PR [#25532](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/25532)，提交 `18e70a5`，仅新增一个文件 8 行）。PR 的 `PR check` 在创建后处于 queued；仓库年龄门槛需等满 24 小时，指南说明该检查会自动重跑，无需空提交。
 5. 后续：PR 自动检查通过并人工核对后，README/站点自动生成；无需手改生成 README，也不需要再次投稿。
 6. ~~发布 npm~~（已完成：所有者登录后由账号 `kylinj` 发布 `dsh-jenkins-release@0.11.0` 到 npm 官方 registry；DSH 本机默认 registry 是腾讯云只读镜像，正在/随后同步。npm 发布不能直接发到只读镜像，必须先发官方再等镜像同步）。
-7. ~~给 GitHub Release 附版本无关预构建 `.tgz`，YAML `tarball` 指向 `releases/latest/download/...tgz`~~（已完成：Release `v0.8.0`、`v0.8.1`、`v0.9.0`、`v0.9.1` 与 `v0.10.0` 均附两个 tarball 与 `SHA256SUMS.txt`；`latest` 解析到 `v0.10.0`）。
+7. ~~给 GitHub Release 附版本无关预构建 `.tgz`，YAML `tarball` 指向 `releases/latest/download/...tgz`~~（已完成：Release `v0.8.0`、`v0.8.1`、`v0.9.0`、`v0.9.1`、`v0.10.0`、`v0.11.0`–`v0.11.5` 与 `v0.11.6` 均附两个 tarball 与 `SHA256SUMS.txt`；`latest` 解析到 `v0.11.6`）。
 
 ## 5. 发布资产清单
 
@@ -100,8 +100,9 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 - `assets/mark-small.svg` — 小尺寸加宽切口品牌图形（界面与设计预览使用）。
 - `icon.svg` — 插件管理器实际加载的透明图标（coral LAP）。
 - `screenshots.json` — 市场截图清单（6 张，相对路径）。
-- `docs/design/*.png` — 高保真界面预览，已统一珊瑚版 LAP、单 LAP 顶栏与设置导航；示例数据全部为虚构（Aurora / Nimbus，域名使用保留的 `.example`），已移除真实域名与真实项目名。
+- `docs/design/*.png` — 高保真界面预览，已统一珊瑚版 LAP、单 LAP 顶栏与设置导航；示例数据全部为虚构（Aurora / Nimbus，域名使用保留的 `.example`），已移除真实域名与真实项目名。完整 `docs/design/`（生成脚本、HTML/CSS、历史提案）保留在 GitHub 仓库，供追溯与重生成。
 - `docs/market/gjcmj__dsh-jenkins-release.yml` — 市场条目草稿，含 `icon` 与 `tarball`。
+- npm 发布包边界 — `package.json` 的 `files` 改为显式白名单：npm tarball 仅包含运行文件、README、`docs/GUIDE.md`、`screenshots.json`、`assets/` 与 README/市场实际引用的 6 张设计 PNG（`01`、`02`、`03`、`05`、`06`、`08`）；`docs/PUBLISHING.md`、`docs/market/` 及其余设计稿不进 npm 包。GitHub 源码仓库不受影响。
 - `.gitignore` — 忽略 node_modules、tgz 与 .DS_Store。
 - `dsh-jenkins-release/` — 唯一源码、git 仓库与 npm 发布目录（含以上全部文件与公开元数据）。
 - GitHub Release `v0.8.0` — 初始发布，附 `dsh-jenkins-release-0.8.0.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
@@ -115,6 +116,7 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 - GitHub Release `v0.11.3` — **修复空配置占位与绑定失效**：空连接/项目不再投影默认条目；未配置完整的项目不可绑定，也不能抢占工作区匹配；已绑定项目被删除或变为不完整时清除旧绑定并回到红色未绑定警示态；顶栏项目菜单与右侧栏空状态改为句内轻量「设置 → Jenkins」按钮，点击直接打开 DSH 的 Jenkins 配置分区。测试 63/63 通过；发布 `dsh-jenkins-release@0.11.3`。
 - GitHub Release `v0.11.4` — **文档更新**：中英文 README 末尾新增独立「许可证与声明 / License and notices」章节，说明 MIT License、Copyright © 2026 gjcmj、按“原样”提供免责声明及非官方社区插件/Jenkins 商标声明；「安全与边界」继续独立保留，覆盖凭据、权限、重定向与日志等行为边界。代码与 `v0.11.3` 相同，测试 63/63 通过；发布 `dsh-jenkins-release@0.11.4`。
 - GitHub Release `v0.11.5` — **修复公开包组合包标识回归**：`v0.11.3` / `v0.11.4` 的公开副本 `cordis.patch.yml` 误写为本地开发标识 `id: dsh-jenkins` / `name: '@local/dsh-jenkins'`，安装后组合包无法按包名注册与加载；现恢复为 `id: dsh-jenkins-release` / `name: 'dsh-jenkins-release'`，并新增测试要求 bundle patch 的模块名与 `package.json.name` 一致、默认 schema v2 为空。测试 64/64 通过；发布 `dsh-jenkins-release@0.11.5`。README 同时补充 pnpm `minimumReleaseAge` 观察期导致安装旧版时的精确版本安装提示。
+- GitHub Release `v0.11.6` — **发布流程加固与 npm 包减重**：合并 `chore/single-source-release-guard`，把单一源码迁移、设计稿 17/18/19 留档及 `scripts/verify-release.mjs` 身份防线纳入 `main`；npm 发布包 `files` 改为显式白名单，仅包含运行文件、README、`docs/GUIDE.md`、`assets/`、`screenshots.json` 与 README/市场实际引用的 6 张设计 PNG，设计源稿、生成脚本、历史提案与 `docs/market/`、`docs/PUBLISHING.md` 保留 GitHub 仓库但不进 npm 包；包内文件 68→27，打包体积由约 15.29 MiB 降至约 4.88 MiB。运行时逻辑与 `v0.11.5` 相同，测试 64/64 通过；发布 `dsh-jenkins-release@0.11.6`。
 
 ## 6. 需要所有者确认
 

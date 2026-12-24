@@ -62,7 +62,7 @@
 dsh plugin add dsh-jenkins-release
 ```
 
-如果插件页显示有新版本，但安装完成后实际版本仍是旧的，通常是因为 DSH 的 pnpm 供应链策略（`minimumReleaseAge`）暂时不会自动选择刚发布的版本。请按安装结果页提示先卸载旧版本，再安装精确版本，例如 `dsh-jenkins-release@0.11.5`。
+如果插件页显示有新版本，但安装完成后实际版本仍是旧的，通常是因为 DSH 的 pnpm 供应链策略（`minimumReleaseAge`）暂时不会自动选择刚发布的版本。请按安装结果页提示先卸载旧版本，再安装精确版本，例如 `dsh-jenkins-release@0.11.6`。
 
 ### 从 GitHub 安装
 
