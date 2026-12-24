@@ -119,4 +119,10 @@ API Token 只保存在 DSH 本机凭据库中，不写入插件配置、对话�
 
 ---
 
+## 许可证与声明
+
+本项目采用 [MIT License](LICENSE)，Copyright © 2026 gjcmj。
+
+软件按“原样”提供，不附带任何明示或默示担保；完整许可与免责声明见 [LICENSE](LICENSE)。
+
 非官方社区插件，与 Jenkins 项目无隶属或背书关系；Jenkins 是其各自权利人的商标。

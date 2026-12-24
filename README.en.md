@@ -118,4 +118,10 @@ For fuller field, timeout, and security documentation, see [docs/GUIDE.md](docs/
 
 ---
 
+## License and notices
+
+Licensed under the [MIT License](LICENSE), Copyright © 2026 gjcmj.
+
+The software is provided “as is”, without warranty of any kind; see [LICENSE](LICENSE) for the full terms and disclaimer.
+
 Unofficial community plugin, not affiliated with or endorsed by the Jenkins project. Jenkins is a trademark of its respective owner.
