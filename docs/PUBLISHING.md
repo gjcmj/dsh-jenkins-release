@@ -103,7 +103,7 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 - `docs/design/*.png` — 高保真界面预览，已统一珊瑚版 LAP、单 LAP 顶栏与设置导航；示例数据全部为虚构（Aurora / Nimbus，域名使用保留的 `.example`），已移除真实域名与真实项目名。
 - `docs/market/gjcmj__dsh-jenkins-release.yml` — 市场条目草稿，含 `icon` 与 `tarball`。
 - `.gitignore` — 忽略 node_modules、tgz 与 .DS_Store。
-- `dsh-jenkins-release/` — 已推送 GitHub 的公开副本（含以上全部文件与公开元数据）。
+- `dsh-jenkins-release/` — 唯一源码、git 仓库与 npm 发布目录（含以上全部文件与公开元数据）。
 - GitHub Release `v0.8.0` — 初始发布，附 `dsh-jenkins-release-0.8.0.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
 - GitHub Release `v0.8.1` — 修复设置中连接/项目仅因 legacy id 相同而联动展开；附 `dsh-jenkins-release-0.8.1.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
 - GitHub Release `v0.9.0` — 顶栏入口改为分体项目胶囊：左侧选项目，右侧用脉冲图标 +「构建」打开 Jenkins 面板，活跃计数迁移到右侧，悬停/键盘聚焦显示自定义 tooltip；同步更新 README 高保真预览。附 `dsh-jenkins-release-0.9.0.tgz`、版本无关 `dsh-jenkins-release.tgz` 与 `SHA256SUMS.txt`。
@@ -119,12 +119,14 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 ## 6. 需要所有者确认
 
 - **LICENSE**：所有者已确认采用 MIT；`LICENSE` 与 `package.json` 的 `license` 已添加，版权署名 `2026 gjcmj`。
-- **npm 发布**：所有者已确认要求发布 npm；`dsh-jenkins-release@0.11.0` 已由 `kylinj` 发布到官方 registry。公开副本保留 `name`、`repository`、`license` 与预构建包；原 `dsh-jenkins/` 的 `@local/dsh-jenkins` 标识保持不变，以免影响正在运行的本地 DSH 安装。
+- **npm 发布**：所有者已确认要求发布 npm；`dsh-jenkins-release@0.11.0` 已由 `kylinj` 发布到官方 registry。发布目录保留 `name`、`repository`、`license` 与预构建包；自 2026-12-24 起原 `dsh-jenkins/` 本地副本已删除，不再维护 `@local/dsh-jenkins` 本地开发标识。
 - **平台合规**：本插件为非官方社区插件，不隶属 Jenkins 项目；README 已注明。正式商用/注册前仍建议做商标近似检索；本次命名可用性核查不是法律意见。
 
-## 7. 公开副本迁移与验证
+## 7. 单一源码、发布校验与历史迁移
 
-公开副本位于工作区 `dsh-jenkins-release/`，与本地运行副本隔离：
+2026-12-24 起，工作区只保留一个源码目录 `dsh-jenkins-release/`（git 仓库）；原 `dsh-jenkins/` 本地副本已删除，不再保留软链接。本地调试直接 link 该目录或安装本地 tarball，包名、bundle id、客户端模块 id 与 tab id 统一为 `dsh-jenkins-release`，不再维护第二份代码或手工替换包标识。
+
+历史迁移记录（v0.8.0 阶段，已不再作为当前流程）：
 
 - `package.json`：`name = dsh-jenkins-release`，移除 `private`，补 `repository`、`homepage`、`bugs`、`keywords`；`files` 包含文档与品牌资产。
 - `client.js`：`__ModuleLoader__` 的模块 id 改为 `dsh-jenkins-release`；右侧栏 Jenkins tab id 改为 `dsh-jenkins-release/builds`。
@@ -132,4 +134,11 @@ icon: https://raw.githubusercontent.com/gjcmj/dsh-jenkins-release/main/assets/ic
 - 依赖：`@deepseek-ai/schemastery` 位于 `peerDependencies`（`^3.20.1`），`zod` 仍在 `dependencies`。
 - 验证：`npm test` 56/56 通过；`npm pack` 产出 `dsh-jenkins-release-0.8.0.tgz`（未纳入提交，`.gitignore` 忽略）；在干净临时工程中安装该 tgz 成功，解包后的模块 id、manifest 与 `dsh.bundle` 均正确。
 - DSH 隔离冒烟：在临时 HOME 的全新 `smoke` profile 中执行 `dsh plugin --profile smoke add .../dsh-jenkins-release-0.8.0.tgz` 成功；composed config 含 `id: dsh-jenkins-release` / `name: dsh-jenkins-release`。最小 base profile 启动时仅因缺少 `webServer` 服务保持 pending（该 profile 未装 web 层），包本身已被识别与加载。真实桌面 profile 未受影响。
-- 本地运行副本 `dsh-jenkins/` 未被迁移或推送，继续作为当前 DSH profile 的安装源。
+- 旧本地副本 `dsh-jenkins/` 已于 2026-12-24 删除；仅存在于旧副本的设计稿 17/18/19 已迁入 `docs/design/`。
+
+### 发布前自动防线
+
+- `scripts/verify-release.mjs` 校验：`package.json.name/version`、`package-lock.json` 根节点、`cordis.patch.yml` 的 `id`/`name` 与默认 schema v2 空配置、`client.js` 的 `__ModuleLoader__.load` id、`JENKINS_TAB_ID` 与 `JENKINS_PACKAGE_NAME` 推导，并拒绝 shipped runtime files 中出现 `@local/dsh-jenkins`。
+- `npm run release:verify` 执行源码校验；`npm run check` 已包含该校验。
+- `npm pack` 通过 `prepack` 自动执行校验；`npm publish` 通过 `prepublishOnly` 自动执行 `npm test && npm run check`。身份不一致会在打包/发布前失败，不会再产出错误的 npm tarball。
+- 打包后还可直接校验产物：`node scripts/verify-release.mjs --tarball ./dsh-jenkins-release-<version>.tgz`。该防线已用 `0.11.4` 的坏 tarball 反向验证会失败，并对正确的 `0.11.5` tarball 通过。
