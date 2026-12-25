@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { JenkinsError } from '../lib/jenkins-client.js';
 import { AUTOMATION_MARKERS, JenkinsRuntime, TOKEN_RECORD_KEY, tokenRecordKey } from '../lib/runtime.js';
+import { isValidCredentialKey } from '../lib/credential-key.js';
 import { MockJenkins } from './helpers/mock-jenkins.mjs';
 
 const INITIAL = {
@@ -19,15 +20,18 @@ function makeHarness(overrides = {}) {
   const calls = { edits: [], tokenReads: 0, tokenModifies: [], tokenDeletes: 0, describe: 0 };
   const credentials = {
     async readRecord(key) {
+      assert.equal(isValidCredentialKey(key), true, `DSH rejects credential key ${key}`);
       calls.tokenReads += 1;
       return records.get(key);
     },
     async describeRecord(key) {
+      assert.equal(isValidCredentialKey(key), true, `DSH rejects credential key ${key}`);
       calls.describe += 1;
       const record = records.get(key);
       return { configured: record !== undefined, kind: record?.kind, writable: true };
     },
     async modifyRecord(key, mutate) {
+      assert.equal(isValidCredentialKey(key), true, `DSH rejects credential key ${key}`);
       const current = records.get(key);
       const next = await mutate(current);
       if (next !== undefined) records.set(key, next);
@@ -35,6 +39,7 @@ function makeHarness(overrides = {}) {
       return next ?? current;
     },
     async deleteRecord(key) {
+      assert.equal(isValidCredentialKey(key), true, `DSH rejects credential key ${key}`);
       calls.tokenDeletes += 1;
       records.delete(key);
     },
@@ -94,7 +99,8 @@ test('structured settings save connections and projects and store each token onl
   assert.equal(h.values.targets[0].buildJob, 'folder/backend');
   assert.equal(h.values.baseUrl, '');
   const key = tokenRecordKey('conn_main');
-  assert.equal(key, 'dsh-jenkins/connections/conn_main/api-token');
+  assert.equal(key, 'dsh-jenkins/connection-636f6e6e5f6d61696e-token');
+  assert.equal(isValidCredentialKey(key), true);
   assert.deepEqual(h.records.get(key), { kind: 'api-key', key: token });
   assert.equal(h.records.has(TOKEN_RECORD_KEY), false);
 

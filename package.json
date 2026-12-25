@@ -1,6 +1,6 @@
 {
   "name": "dsh-jenkins-release",
-  "version": "0.11.7",
+  "version": "0.11.8",
   "license": "MIT",
   "description": "DeepSeek Harness plugin for Jenkins: trigger and monitor builds, view live and historical builds in the right sidebar, open Jenkins links from conversation cards, tail logs, tag automated builds, and run single-job or two-stage releases.",
   "repository": {
@@ -19,6 +19,9 @@
     "release-automation"
   ],
   "type": "module",
+  "bin": {
+    "dsh-jenkins-repair-credentials": "scripts/repair-jenkins-credentials.js"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -42,6 +45,7 @@
     "docs/design/05-jenkins-settings-editing.png",
     "docs/design/06-jenkins-settings-new.png",
     "docs/design/08-jenkins-project-picker.png",
+    "scripts/repair-jenkins-credentials.js",
     "screenshots.json"
   ],
   "engines": {
@@ -49,6 +53,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "yaml": "^2.9.1",
     "zod": "^4.6.6"
   },
   "peerDependencies": {
@@ -65,7 +70,7 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check index.js && node --check client.js && node --check lib/jenkins-client.js && node --check lib/runtime.js && node --check lib/http-api.js && node --check lib/tools.js && node --check lib/activity-store.js && node --check lib/binding-store.js && node scripts/verify-release.mjs",
+    "check": "node --check index.js && node --check client.js && node --check lib/jenkins-client.js && node --check lib/runtime.js && node --check lib/http-api.js && node --check lib/tools.js && node --check lib/activity-store.js && node --check lib/binding-store.js && node --check lib/credential-key.js && node --check scripts/repair-jenkins-credentials.js && node scripts/verify-release.mjs",
     "release:verify": "node scripts/verify-release.mjs",
     "prepack": "npm run release:verify",
     "prepublishOnly": "npm test && npm run check"

@@ -62,7 +62,9 @@ The package is published as `dsh-jenkins-release`. DSH uses your configured npm 
 dsh plugin add dsh-jenkins-release
 ```
 
-If the Plugins page shows a newer version but the installed version stays older, DSH's pnpm supply-chain policy (`minimumReleaseAge`) is holding back a recent release. Follow the install-result hint: remove the older version, then install an exact version such as `dsh-jenkins-release@0.11.7`.
+If the Plugins page shows a newer version but the installed version stays older, DSH's pnpm supply-chain policy (`minimumReleaseAge`) is holding back a recent release. Follow the install-result hint: remove the older version, then install an exact version such as `dsh-jenkins-release@0.11.8`.
+
+Upgrading from `v0.8.0`–`v0.11.7`? Read the credential-record repair section in [docs/GUIDE.md](docs/GUIDE.md) first: those versions wrote credential record keys that DSH rejects when loading its store, so saving could succeed while the next restart fails. `v0.11.8` fixes new writes; existing malformed records must be repaired offline with the bundled `dsh-jenkins-repair-credentials` tool or by re-entering the affected connections' API tokens.
 
 ### From GitHub
 

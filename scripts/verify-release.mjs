@@ -10,6 +10,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  TOKEN_RECORD_KEY, isValidCredentialKey, previousTokenRecordKey, tokenRecordKey,
+} from '../lib/credential-key.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXPECTED_NAME = 'dsh-jenkins-release';
@@ -77,6 +80,25 @@ function validateRuntimeFiles() {
   }
 }
 
+function validateCredentialKeyContract() {
+  const samples = ['legacy', 'conn_main', 'conn_A_B', 'conn-a-b', 'x'.repeat(64)];
+  const keys = samples.map((id) => tokenRecordKey(id));
+  for (const [index, key] of keys.entries()) {
+    const segments = key.split('/');
+    check(segments.length === 2, `[credential-key] ${samples[index]} must produce exactly two segments`);
+    check(segments.every((segment) => /^[a-z][a-z0-9-]*$/u.test(segment)), `[credential-key] ${key} violates the DSH segment grammar`);
+    check(isValidCredentialKey(key), `[credential-key] ${key} is not accepted by the credential-key guard`);
+  }
+  check(keys[0] === TOKEN_RECORD_KEY && isValidCredentialKey(TOKEN_RECORD_KEY), '[credential-key] legacy key must remain valid and unchanged');
+  check(new Set(keys).size === samples.length, '[credential-key] distinct connection ids must not collide');
+  check(!isValidCredentialKey(previousTokenRecordKey('conn_main')), '[credential-key] migration fixture must stay recognised as malformed');
+  // Migration-only code lives in lib/credential-key.js and scripts/; runtime code must never reference it.
+  for (const relativePath of ['index.js', 'client.js', 'lib/runtime.js', 'lib/http-api.js', 'lib/tools.js', 'lib/jenkins-client.js', 'lib/activity-store.js', 'lib/binding-store.js']) {
+    check(!read(relativePath).includes('previousTokenRecordKey'), `[credential-key] runtime file ${relativePath} must not use the malformed legacy address`);
+    check(!read(relativePath).includes('/connections/'), `[credential-key] runtime file ${relativePath} must not build four-segment credential keys`);
+  }
+}
+
 function validateTarball(tarball) {
   const label = `tarball:${path.basename(tarball)}`;
   if (!existsSync(tarball)) {
@@ -105,6 +127,7 @@ const sourceClient = read('client.js');
 const sourceLock = JSON.parse(read('package-lock.json'));
 validateIdentity({ label: 'source', pkg: sourcePkg, patch: sourcePatch, client: sourceClient, lock: sourceLock });
 validateRuntimeFiles();
+validateCredentialKeyContract();
 
 const tarballFlag = process.argv.indexOf('--tarball');
 if (tarballFlag !== -1) {
@@ -124,4 +147,5 @@ if (errors.length > 0) {
 
 console.log(`Release identity check OK: ${sourcePkg.name}@${sourcePkg.version}`);
 console.log('  package.json / package-lock.json / cordis.patch.yml / client.js / runtime files agree');
+console.log('  DSH credential record keys: two lowercase-hyphen segments; malformed legacy address is migration-only');
 if (tarballFlag !== -1) console.log(`  tarball verified: ${process.argv[tarballFlag + 1]}`);

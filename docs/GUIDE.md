@@ -74,9 +74,30 @@ Job 使用 **Jenkins Job 全名**：顶层 Job 写名称，文件夹里的 Job �
 
 连接列表和项目列表通过 DSH 的配置编辑器保存到当前配置的插件行；这些字段是 volatile（可热更新）的，保存后下一次调用直接生效，无需重启 DSH。它们可出现在 `cordis.patch.yml` 中，但 **API Token 永远不写入那里**。
 
-每条连接的 API Token 独立写入 DSH 的凭据库（`api-key` 记录）：新连接使用 `dsh-jenkins/connections/<connectionId>/api-token`，迁移后的默认连接继续使用旧键 `dsh-jenkins/api-token`。每次 Jenkins 操作都会重新读取对应连接的记录，因此轮换或移除 Token 无需重启。设置接口、工具输出和错误信息都不会返回 Token。凭据库由当前 DSH 配置提供；如果配置没有挂载凭据库，插件会明确报错，而不会退回到明文配置文件。
+每条连接的 API Token 独立写入 DSH 的凭据库（`api-key` 记录）。DSH 的记录键必须严格为 `<scope>/<id>`：恰好两段、只有一个 `/`，每段都只允许小写字母、数字和连字符（`^[a-z][a-z0-9-]*$`）。迁移后的默认连接继续使用旧键 `dsh-jenkins/api-token`；其他连接使用 `dsh-jenkins/connection-<connectionId 的 UTF-8 十六进制编码>-token`，例如 `conn_main` 对应 `dsh-jenkins/connection-636f6e6e5f6d61696e-token`。原始 `connectionId` 的大小写和下划线不会直接进入记录键。每次 Jenkins 操作都会重新读取对应连接的记录，因此轮换或移除 Token 无需重启。设置接口、工具输出和错误信息都不会返回 Token。凭据库由当前 DSH 配置提供；如果配置没有挂载凭据库，插件会明确报错，而不会退回到明文配置文件。
 
 凭据库只对当前操作系统用户设置文件权限；同一系统用户下的工具进程仍可能读取它。这是 DSH 凭据库本身的边界，不是本插件能隔离的。
+
+#### 从 v0.8.0–v0.11.7 升级：修复旧凭据记录
+
+`v0.8.0`–`v0.11.7` 为非 legacy（包括新建）连接写入了非法的四段键 `dsh-jenkins/connections/<connectionId>/api-token`。DSH 写入时不报错，但重启读取整个凭据库时会拒绝该键，可能导致应用无法启动。`v0.11.8` 起只生成合法的两段键；旧的非法记录必须先离线修复或重新输入 Token，**升级本身不会自动改写已经非法的凭据文件**（DSH 在插件加载前就会拒绝它）。
+
+1. 先完全退出 DSH，备份 `~/.dsh/.credentials.yaml`；不要手工打印或粘贴该文件内容。
+2. 使用随包提供的离线修复工具：
+
+   ```sh
+   dsh-jenkins-repair-credentials --file ~/.dsh/.credentials.yaml --apply
+   ```
+
+   若已 `npm install` 但命令不在 PATH，可直接运行安装目录中的 `node <插件包目录>/scripts/repair-jenkins-credentials.js --file ... --apply`。不带 `--apply` 是只读预演。工具只迁移或清理 Jenkins 自己的旧 `api-key` 记录到新键；不改其他记录和 `refs`，不输出 Token，写回前会创建权限为 `0600` 的备份。已有新键时以新键为准，不会让旧记录覆盖新 Token。
+3. 若 DSH 恢复流程已经把非法凭据文件移到 `.credentials.yaml.bak-*`，而当前凭据文件已经清理过，可用 `--from <该备份>` 仅导入缺少的 Jenkins 记录，避免整体覆盖当前更新的其他登录凭据：
+
+   ```sh
+   dsh-jenkins-repair-credentials --file ~/.dsh/.credentials.yaml \
+     --from ~/.dsh/.credentials.yaml.bak-<timestamp> --apply
+   ```
+
+4. 重新启动 DSH 后确认「设置 → Jenkins」的 Token 状态；若备份中没有可用 Token，直接在设置页重新填写或重新生成即可。不需要降级插件。
 
 ## 在对话中使用
 
