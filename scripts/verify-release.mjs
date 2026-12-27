@@ -17,6 +17,7 @@ import {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXPECTED_NAME = 'dsh-jenkins-release';
 const LOCAL_IDENTITY = '@local/dsh-jenkins';
+const EXPECTED_DSH_RANGE = '^0.3.0-rc.4 || ^0.4.0-rc.1';
 const errors = [];
 
 function read(relativePath) {
@@ -46,12 +47,15 @@ function validateIdentity({ label, pkg, patch, client, lock }) {
   check(pkg?.private !== true, `${prefix} package must not be private`);
   check(pkg?.license === 'MIT', `${prefix} package license must be MIT`);
   check(pkg?.repository?.url === 'https://github.com/gjcmj/dsh-jenkins-release.git', `${prefix} repository URL mismatch`);
+  check(pkg?.engines?.dsh === EXPECTED_DSH_RANGE, `${prefix} engines.dsh must declare the tested DSH ranges ${EXPECTED_DSH_RANGE}`);
+  check(pkg?.engines?.node === '>=22', `${prefix} engines.node must remain >=22`);
 
   if (lock !== undefined) {
     check(lock.name === pkg?.name, `${prefix} package-lock name mismatch`);
     check(lock.version === pkg?.version, `${prefix} package-lock root version mismatch`);
     check(lock.packages?.['']?.name === pkg?.name, `${prefix} package-lock packages[""].name mismatch`);
     check(lock.packages?.['']?.version === pkg?.version, `${prefix} package-lock packages[""].version mismatch`);
+    check(lock.packages?.['']?.engines?.dsh === EXPECTED_DSH_RANGE, `${prefix} package-lock packages[""].engines.dsh mismatch`);
   }
 
   const patchIdentity = identityFromPatch(patch);
@@ -148,4 +152,5 @@ if (errors.length > 0) {
 console.log(`Release identity check OK: ${sourcePkg.name}@${sourcePkg.version}`);
 console.log('  package.json / package-lock.json / cordis.patch.yml / client.js / runtime files agree');
 console.log('  DSH credential record keys: two lowercase-hyphen segments; malformed legacy address is migration-only');
+console.log(`  DSH compatibility range declared: ${sourcePkg.engines.dsh}`);
 if (tarballFlag !== -1) console.log(`  tarball verified: ${process.argv[tarballFlag + 1]}`);

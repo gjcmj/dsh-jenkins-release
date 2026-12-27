@@ -27,7 +27,7 @@
 
 本地目录安装使用 `link:`，pnpm 不会代替插件安装它自己的依赖。在插件目录先执行 `npm install --omit=dev --ignore-scripts --no-audit --no-fund`，让 `@deepseek-ai/schemastery@3.20.1` 和记录校验所用的 `zod@4.6.6` 位于本目录的 `node_modules` 中（当前 `desktop` 配置中的这份本地安装已执行该步骤；没有 install 脚本）。如果以后打成 npm tarball 再安装，包管理器会按 `dependencies` 自动安装它们。可用 `node --check index.js` 单独检查入口语法。
 
-需要 DSH `^0.3.0-rc.4`（验证版本为 `0.3.0-rc.4`，含 `storageDomain` 存储服务）和 Node.js 22 或更新版本。
+需要 DSH `^0.3.0-rc.4 || ^0.4.0-rc.1`（已在 `0.4.0-rc.1` 实测，含 `storageDomain` 存储服务）和 Node.js 22 或更新版本。
 
 ## 配置
 
